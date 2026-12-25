@@ -4,6 +4,13 @@ All notable changes to miharu. Entries above the baseline are written automatica
 release-please from commit messages when a release pull request is merged (see
 [docs/releasing.md](docs/releasing.md)), so do not edit them by hand.
 
+## [0.2.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.1.0...miharu-v0.2.0) (2026-12-25)
+
+
+### Features
+
+* alarm, daily summary and log cleaning as plug-ins ([#1](https://github.com/Haashiraaa/miharu/issues/1)) ([081567e](https://github.com/Haashiraaa/miharu/commit/081567e87f12f1516b8ae0f01b19432a9bfab3dd))
+
 ## 0.1.0 (2026-12-25)
 
 Baseline: an empty repository.
