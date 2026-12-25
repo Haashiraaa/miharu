@@ -4,10 +4,8 @@ name: Release
 # new CHANGELOG.md entry and the version bump. Merging that pull request is what creates the
 # tag (vX.Y.Z) and the GitHub Release. Nothing is tagged or released until a person merges it.
 #
-# The release pull request is opened with a personal access token (secret
-# RELEASE_PLEASE_TOKEN), because pull requests opened with the default token do not start CI,
-# and then the required check `ci-ok` would never appear on it. Without that secret this
-# still works, but CI will not run on the release pull request. See docs/releasing.md.
+# The release pull request is opened with the secret RELEASE_PLEASE_TOKEN when there is one, or
+# else with the default token, which needs a setting switched on. See docs/releasing.md.
 on:
   push:
     branches: [main]
@@ -16,17 +14,72 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   release-please:
     # Releases come from main only.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      released: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
     steps:
       - uses: googleapis/release-please-action@v4
+        id: release
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  build:
+    # Only when a release was just made: the package is built from its tag.
+    name: Build the package
+    needs: release-please
+    if: needs.release-please.outputs.released == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build and check
+        run: |
+          pip install build==1.6.1 twine==7.0.0
+          python -m build
+          twine check --strict dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    # Apart from the build, so that nothing but the upload can ask PyPI for its short-lived token
+    # (trusted publishing: no password is stored anywhere). See docs/releasing.md.
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/miharu/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@release/v1

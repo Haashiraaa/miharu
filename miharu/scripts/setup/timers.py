@@ -1,4 +1,4 @@
-"""Write the systemd units that run the alarm and the summary, and print how to install them.
+"""Write the systemd units that run the jobs, and print how to install them.
 
   miharu setup timers                  # writes to <data>/systemd/, for the folder you are in
   miharu setup timers --at 05:30       # when the daily summary goes out (UTC)
@@ -15,10 +15,13 @@ import sys
 from datetime import time
 from pathlib import Path
 
+from haashi.utility import FileHandler
+
 from miharu.config import load_config
 from miharu.exceptions.errors import ConfigError
 from miharu.files import data_dir
 
+REPORT_LATER = 20  # minutes after the summary, which takes 15 at most
 SERVICE = """\
 [Unit]
 Description=miharu {job}
@@ -53,12 +56,17 @@ def plain(path: Path) -> Path:
     return path
 
 
-def units(folder: Path, program: Path, user: str, at: time) -> dict[str, str]:
+def daily(at: time, minutes_later: int = 0) -> str:
+    minutes = (at.hour * 60 + at.minute + minutes_later) % (24 * 60)
+    return f"*-*-* {minutes // 60:02}:{minutes % 60:02}:00 UTC"
+
+
+def units(folder: Path, program: Path, user: str, at: time, *, report: bool) -> dict[str, str]:
+    jobs = [("alarm", "minutely", 120, "false"), ("digest", daily(at), 900, "true")]
+    if report:
+        jobs.append(("report", daily(at, REPORT_LATER), 1800, "true"))
     found: dict[str, str] = {}
-    for job, when, limit, catch_up in (
-        ("alarm", "minutely", 120, "false"),
-        ("digest", f"*-*-* {at:%H:%M}:00 UTC", 900, "true"),
-    ):
+    for job, when, limit, catch_up in jobs:
         found[f"miharu-{job}.service"] = SERVICE.format(
             job=job, user=user, folder=plain(folder), program=plain(program), limit=limit
         )
@@ -70,18 +78,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("--at", type=time.fromisoformat, default=time(6), help="HH:MM UTC, default 06:00")
     args = parser.parse_args()
-    load_config()  # a mistake in it should show now, not in a timer
+    config = load_config()
     program = Path(sys.executable).parent / "miharu"
     out = data_dir() / "systemd"
-    out.mkdir(exist_ok=True)
-    for name, content in units(Path.cwd(), program, getpass.getuser(), args.at).items():
-        (out / name).write_text(content, encoding="utf-8")
+    found = units(Path.cwd(), program, getpass.getuser(), args.at, report=config.report is not None)
+    for name, content in found.items():
+        FileHandler().save_txt(content, out / name)
+    timers = " ".join(name for name in found if name.endswith(".timer"))
     print(
         f"Wrote the units to {out}. Look at them, then install and start them with:\n\n"
         f"  sudo cp {out}/miharu-* /etc/systemd/system/\n"
         "  sudo systemctl daemon-reload\n"
-        "  sudo systemctl enable --now miharu-alarm.timer miharu-digest.timer\n\n"
-        "Then try both once:\n\n"
+        f"  sudo systemctl enable --now {timers}\n\n"
+        "Then try the first two once:\n\n"
         "  sudo systemctl start miharu-alarm.service miharu-digest.service\n"
         "  sudo journalctl -u 'miharu-*' -n 40 --no-pager"
     )

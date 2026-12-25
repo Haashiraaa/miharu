@@ -20,7 +20,7 @@ from miharu.files import load_json, save_json
 from miharu.logger import report_error
 from miharu.report import render
 from miharu.schemas import Config, LogLine, Summary
-from miharu.sections import Requests  # noqa: F401  (importing registers it)
+from miharu.sections import Errors, Requests  # noqa: F401  (importing registers them)
 from miharu.sections.base import Section
 from miharu.sources import Journald  # noqa: F401
 from miharu.sources.base import Source
@@ -83,6 +83,14 @@ class Day:
         issue["count"] += 1
         issue["last"] = at
 
+    def clean(self, value: Any) -> Any:  # noqa: ANN401
+        """A section's data can hold private text that never was a log line."""
+        if isinstance(value, dict):
+            return {self.cleaner.clean(str(k)): self.clean(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [self.clean(v) for v in value]
+        return self.cleaner.clean(value) if isinstance(value, str) else value
+
     def summary(self, day: date) -> Summary:
         return {
             "day": day.isoformat(),
@@ -90,7 +98,7 @@ class Day:
             "starts": dict(self.starts),
             "crashes": dict(self.crashes),
             "issues": self.issues,
-            "sections": {s.name: section_data(s, day) for s in self.sections},
+            "sections": {s.name: self.clean(section_data(s, day)) for s in self.sections},
         }
 
 

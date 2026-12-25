@@ -112,3 +112,18 @@ def test_prune_removes_old_days_and_nothing_else(tmp_path: Path) -> None:
         (root / name).mkdir(parents=True)
     d.prune(root, DAY, keep_days=14)
     assert sorted(p.name for p in root.iterdir()) == ["2026-12-10", "2026-12-24", "keep-me"]
+
+
+class Leaky(Section):
+    name = "leaky"
+
+    def data(self, day: date) -> Any:  # noqa: ANN401
+        return {"a@b.com": [{"message": "for a@b.com", "count": 2}]}
+
+    def render(self, today: Any, before: list[Any]) -> list[str]:  # noqa: ANN401
+        return [str(today)]
+
+
+def test_what_a_section_saves_is_cleaned_too(make_config: Make, tmp_path: Path) -> None:
+    message = d.write_day(make_config(sections=[{"name": "leaky"}]), tmp_path, DAY, [_line("[INFO] x")])
+    assert "{'<email>': [{'message': 'for <email>', 'count': 2}]}" in message

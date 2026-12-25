@@ -23,7 +23,8 @@ class Section(Plugin):
 
     @abstractmethod
     def data(self, day: date) -> Any:  # noqa: ANN401
-        """What to save for the day, as JSON values. Called once, after every line was seen."""
+        """What to save for the day, as JSON values: its text is cleaned like a log line. Called
+        once, after every line was seen."""
 
     @abstractmethod
     def render(self, today: Any, before: list[Any]) -> list[str]:  # noqa: ANN401

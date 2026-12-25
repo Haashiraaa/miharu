@@ -11,8 +11,11 @@ the Japanese 見張る, to keep watch.
 - **Cleaned logs.** Each day's log is saved with private data taken out, so days can be compared and
   a log can be read without passing on your users' details.
 
-It only reads: it never restarts a service or changes anything outside its own data folder. It uses
-no AI and sends nothing anywhere except the messages you set up.
+- **AI report, if you want one.** A model reads the summaries, looks further into the logs, and says
+  what is wrong, the likely cause and what to do. Off until you set it up.
+
+It only reads: it never restarts a service or changes anything outside its own data folder. Without
+the AI report, nothing leaves the server except the messages you set up.
 
 A summary looks like this:
 
@@ -36,12 +39,12 @@ You need Linux with systemd, and Python 3.11 or newer. Run it as an ordinary use
 ```bash
 mkdir ~/miharu && cd ~/miharu
 python3 -m venv .venv && . .venv/bin/activate
-pip install git+https://github.com/Haashiraaa/miharu
+pip install miharu
 miharu setup config          # writes miharu.toml, with a comment on every setting
 ```
 
 Say in `miharu.toml` which services to watch and where to send. Secrets go in `.env` beside it, and
-the settings point at them by name (`"env:TELEGRAM_BOT_TOKEN"`). Then:
+the settings point at them by name (`"env:SMTP_PASSWORD"`). Then:
 
 ```bash
 miharu check now             # runs every check once, sends nothing
@@ -56,6 +59,41 @@ miharu setup timers          # writes the systemd timers, and prints how to inst
 
 **What it cannot see:** the server itself being off, because miharu is off with it. Use an uptime
 monitor somewhere else for that.
+
+## The AI report
+
+```bash
+pip install "miharu[claude]"
+```
+
+Put an [Anthropic API key](https://platform.claude.com) in `.env` as `ANTHROPIC_API_KEY`, fill in
+`[report]` in `miharu.toml`, and try it on a day that `miharu jobs digest` has saved:
+
+```bash
+miharu jobs report --no-send     # prints it; costs what a real one costs
+miharu setup timers              # again, to add the report's timer
+```
+
+**What it may do.** Search and read the cleaned logs; run the commands you name in the settings,
+exactly as you wrote them; and, if you set `code_dir`, read the files git tracks there, except ones
+that sound like secrets. There is no shell and nothing that writes. Only name commands that read.
+
+**What leaves your server.** Cleaned logs, the output of those commands and that code go to the AI's
+provider. Cleaning can't catch everything (see below), so read a few saved logs first, and name the
+provider in your app's privacy policy if it has users.
+
+**What it costs.** `max_usd` (0.50 by default) limits one report, estimated from the prices in the
+settings. Each report ends with its own cost. Set a spending limit at the provider too.
+
+**How far to trust it.** Anyone who can make your app log something can write to the model, so it is
+told to treat logs as data, its look-ups can't change anything, and links are taken out of the
+report. It can still be wrong or misled: check before you act.
+
+## Apps that use haashi
+
+If your app saves its errors with [haashi](https://pypi.org/project/haashi/)'s `JsonlErrorLogger`, add
+the `errors` section with the path of its `errors_log.jsonl`. The summary then counts them by kind,
+and the AI report gets the traceback of each kind, not just the one line in the journal.
 
 ## Private data
 
@@ -74,8 +112,9 @@ Every part you may want to swap is a plug-in, picked by name in `miharu.toml`:
 |---|---|---|
 | source | reads a day of logs | `journald` |
 | check | what the alarm looks at | `systemd`, `http` |
-| section | extra lines in the summary | `requests` |
-| notifier | where messages go | `telegram`, `email`, `console` |
+| section | extra lines in the summary | `requests`, `errors` |
+| notifier | where messages go | `email`, `console` |
+| ai | writes the report | `claude` |
 
 Your own is a Python file beside `miharu.toml` (or any installed module), listed under `plugins`:
 
@@ -109,7 +148,7 @@ The tests need no network, systemd or journal. Use only made-up log lines in tes
 Every push runs CI (`.github/workflows/ci.yml`): ruff, pyright and the tests, only when code changed.
 `ci-ok` is the one check to require on `main`. Pull requests are squash-merged with a Conventional
 Commits title (`feat: ...`, `fix: ...`, `chore: ...`), and release-please turns those into the
-changelog, version and tags. See [docs/releasing.md](docs/releasing.md).
+changelog, version and tags. See [docs/releasing.md](https://github.com/Haashiraaa/miharu/blob/main/docs/releasing.md).
 
 ## Layout
 
@@ -117,9 +156,11 @@ changelog, version and tags. See [docs/releasing.md](docs/releasing.md).
 miharu/
   plugins.py     the base every plug-in builds on (registry by name, settings)
   sources/       journald.py              checks/     systemd.py, http.py
-  sections/      requests.py              notifiers/  telegram.py, email.py, console.py
+  sections/      requests.py, errors.py   notifiers/  email.py, console.py
   alarm.py       runs the checks, decides what to say and when
   digest.py      one day: cleans, counts, saves       report.py  the summary as text
+  ai/            claude.py
+  analysis.py    the AI report            lookup.py   what the AI may look at
   text.py        takes private data out, finds the level and the kind of a line
   send.py        one message through the notifiers    files.py   the data folder
   config/        settings.py (MIHARU_* variables), loader.py (miharu.toml, secrets, plug-ins)
@@ -132,4 +173,4 @@ tests/           laid out like the package
 
 ## Licence
 
-[Apache 2.0](LICENSE)
+[Apache 2.0](https://github.com/Haashiraaa/miharu/blob/main/LICENSE)
