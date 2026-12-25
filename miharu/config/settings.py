@@ -1,0 +1,24 @@
+"""Where things are, from MIHARU_* environment variables or .env in the folder you run from."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Read once per process. What to watch is in miharu.toml instead (loader.py)."""
+
+    model_config = SettingsConfigDict(env_prefix="MIHARU_", env_file=".env", extra="ignore")
+
+    config: Path = Path("miharu.toml")
+    data_dir: Path = Path("data")  # cleaned logs, summaries, state and the error log
+    log_level: str = "INFO"  # DEBUG, INFO, WARNING, ERROR
+    log_json: bool = False  # one JSON object per line, for log collectors
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
