@@ -1,0 +1,28 @@
+# Secrets and your own set-up: never commit these
+.env
+*.env
+!.env.example
+/miharu.toml
+
+# What miharu saves (cleaned logs, summaries, state, its own error log)
+/data/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

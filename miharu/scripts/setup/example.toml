@@ -1,0 +1,60 @@
+# What miharu watches and where it sends. Secrets stay in .env: "env:NAME" is replaced by the
+# variable NAME. Try it with: miharu check now, then miharu check channels
+
+name = "My app"                       # starts every message
+services = ["myapp-*"]                # systemd services; * matches anything
+
+# Your own plug-ins: Python modules to import, for example my_checks.py beside this file
+# plugins = ["my_checks"]
+
+# ---------- the alarm: miharu jobs alarm, every minute ----------
+
+[[checks]]
+name = "systemd"                      # every enabled service runs, and none keeps crashing
+# settings = { loop_restarts = 3, loop_minutes = 15 }
+
+# [[checks]]
+# name = "http"                       # an address answers with a success code
+# settings = { url = "http://127.0.0.1:8000/health" }
+
+[alarm]
+confirm = 3                           # runs in a row before you are told, so a deploy is no alarm
+remind_hours = 6
+
+# ---------- the daily summary: miharu jobs digest ----------
+
+[digest]
+keep_days = 14                        # how long cleaned logs and summaries are kept
+shown = 8                             # kinds of problem listed in the message
+# counted, but not saved: here, web requests that went well
+skip = ['HTTP/[\d.]+" [23]\d\d']
+
+# [[sections]]
+# name = "requests"                   # web requests, and how many failed
+
+# ---------- where messages go, in this order ----------
+# Alarms go to all of them, the daily summary to the first that takes it.
+
+[[notifiers]]
+name = "console"                      # only prints: replace it with one of these
+
+# [[notifiers]]
+# name = "telegram"
+# settings = { bot_token = "env:TELEGRAM_BOT_TOKEN", chat_id = "123456789" }
+
+# [[notifiers]]
+# name = "email"
+# settings = { host = "smtp.example.com", port = 465, user = "me@example.com", password = "env:SMTP_PASSWORD", to = "me@example.com" }
+
+# ---------- cleaning ----------
+# Built in: emails, IP addresses, phone numbers, tokens, passwords. miharu can't know what else
+# is private in YOUR logs, so read a saved log.txt and add rules (regular expressions).
+
+# [[clean]]
+# pattern = 'customer=\S+'
+# replace = 'customer=<name>'
+
+# Only for counting: makes lines about different things count as one kind of problem
+# [[alike]]
+# pattern = '\border-[a-z]+\b'
+# replace = 'ORDER'

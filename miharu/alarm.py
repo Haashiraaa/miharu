@@ -1,0 +1,110 @@
+"""Runs the checks and decides what to say, and when.
+
+A problem is told once it was seen `confirm` runs in a row (a deploy's restart is not an alarm),
+then again every `remind_hours`, and once more when it is over. What was seen and told is kept in
+<data>/alarm.json.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from miharu.checks import Http, Systemd  # noqa: F401  (importing registers them)
+from miharu.checks.base import Check
+from miharu.files import load_json, save_json
+from miharu.logger import logger, report_error
+from miharu.schemas import AlarmConfig, Config, Problems, State
+from miharu.send import arrived, describe, tell
+
+# ---------- looking ----------
+
+
+def run_check(check: Check, services: list[str], state: State, now: datetime) -> Problems:
+    """One check's problems, under keys of its own. A check that breaks is a problem too, and
+    what it had found before still stands: not being able to look is not "working again"."""
+    mine = f"{check.name}/"
+    own_state = state.setdefault("checks", {}).setdefault(check.name, {})
+    try:
+        found = check.run(services, own_state, now)
+    except Exception as exc:
+        report_error(f"check {check.name} failed", exc, context=f"alarm: {check.name}")
+        known = state.get("problems", {})
+        before = {key: known[key]["text"] for key in known if key.startswith(mine)}
+        return {**before, f"{mine}failed": f"The {check.name} check itself fails ({type(exc).__name__})."}
+    return {mine + key: sentence for key, sentence in found.items()}
+
+
+def look(config: Config, state: State, now: datetime) -> Problems:
+    problems: Problems = {}
+    for choice in config.checks:
+        check = Check.from_choice(choice)
+        problems |= run_check(check, list(config.services), state, now)
+    return problems
+
+
+# ---------- what to say, and when ----------
+
+
+def is_due(entry: dict[str, Any], rules: AlarmConfig, now: datetime) -> bool:
+    if entry["told_at"] is None:
+        return entry["seen"] >= rules.confirm
+    return now - datetime.fromisoformat(entry["told_at"]) >= timedelta(hours=rules.remind_hours)
+
+
+def update(state: State, problems: Problems, rules: AlarmConfig, now: datetime) -> tuple[list[str], list[str]]:
+    """Fold this run into the state. Returns the keys to tell about, and the keys that are over.
+    A problem that ends before it was ever told is dropped without a word."""
+    known: dict[str, dict[str, Any]] = state.setdefault("problems", {})
+    gone = [key for key in known if key not in problems]
+    over = [key for key in gone if known[key]["told_at"]]
+    for key in set(gone) - set(over):
+        del known[key]
+    for key, sentence in problems.items():
+        entry = known.setdefault(key, {"since": now.isoformat(), "seen": 0, "told_at": None})
+        entry["text"] = sentence
+        entry["seen"] += 1
+    return [key for key in problems if is_due(known[key], rules, now)], over
+
+
+def message(state: State, due: list[str], over: list[str], now: datetime) -> tuple[str, str]:
+    """The subject and body for one message covering everything there is to say."""
+    known = state["problems"]
+
+    def minutes(key: str) -> int:
+        return int((now - datetime.fromisoformat(known[key]["since"])).total_seconds() // 60)
+
+    lines = [f"- {known[key]['text']} (for {minutes(key)} min)" for key in due]
+    if over:
+        lines += ([""] if due else []) + ["Working again:"]
+        lines += [f"- {known[key]['text']}" for key in over]
+    return ("Something has stopped working" if due else "Working again"), "\n".join(lines)
+
+
+def mark_told(state: State, due: list[str], over: list[str], now: datetime) -> None:
+    """Only after a message got through, so one that failed is tried again on the next run."""
+    for key in due:
+        state["problems"][key]["told_at"] = now.isoformat()
+    for key in over:
+        del state["problems"][key]
+
+
+# ---------- the run ----------
+
+
+def run(config: Config, path: Path, now: datetime) -> bool:
+    """One look. False when there was something to say and no channel took it."""
+    state = load_json(path) or {}  # first run, or a damaged file: start again, never stop watching
+    problems = look(config, state, now)
+    due, over = update(state, problems, config.alarm, now)
+    for sentence in problems.values():
+        logger.warning(sentence)
+    told = True
+    if due or over:
+        results = tell(config, *message(state, due, over, now))
+        logger.info(f"alarm sent: {describe(results)}")
+        if told := arrived(results):
+            mark_told(state, due, over, now)
+    save_json(path, state)
+    return told
