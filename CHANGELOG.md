@@ -4,6 +4,13 @@ All notable changes to miharu. Entries above the baseline are written automatica
 release-please from commit messages when a release pull request is merged (see
 [docs/releasing.md](docs/releasing.md)), so do not edit them by hand.
 
+## [0.3.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.2.0...miharu-v0.3.0) (2026-12-25)
+
+
+### Features
+
+* AI report, email-only alerts and publishing to PyPI ([#3](https://github.com/Haashiraaa/miharu/issues/3)) ([0662a7a](https://github.com/Haashiraaa/miharu/commit/0662a7a7c35d8e04e86e4274050ede14f71a71bb))
+
 ## [0.2.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.1.0...miharu-v0.2.0) (2026-12-25)
 
 
