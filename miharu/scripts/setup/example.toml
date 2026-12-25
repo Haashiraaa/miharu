@@ -32,15 +32,28 @@ skip = ['HTTP/[\d.]+" [23]\d\d']
 # [[sections]]
 # name = "requests"                   # web requests, and how many failed
 
+# [[sections]]
+# name = "errors"                     # errors saved with haashi's JsonlErrorLogger, with tracebacks
+# settings = { files = ["/srv/myapp/logs/errors_log.jsonl"] }
+
+# ---------- the AI report: miharu jobs report, 20 minutes after the summary ----------
+# Off until you fill this in. It SENDS cleaned logs, the output of the commands and, with code_dir,
+# your code to the AI's provider. Say so in your app's privacy policy if it has users.
+# Needs: pip install "miharu[claude]"
+
+# [report]
+# ai = { name = "claude", settings = { api_key = "env:ANTHROPIC_API_KEY", max_usd = 0.50 } }
+# about = "A web shop: shop-api serves it, shop-worker sends the orders."
+# code_dir = "/srv/shop"              # only files that git tracks are read
+# [report.commands]                   # the AI may run these, exactly as written. Only ones that read!
+# disk = ["df", "-h"]
+# memory = ["free", "-m"]
+
 # ---------- where messages go, in this order ----------
-# Alarms go to all of them, the daily summary to the first that takes it.
+# Alarms go to all of them, the summary and the report to the first that takes it.
 
 [[notifiers]]
-name = "console"                      # only prints: replace it with one of these
-
-# [[notifiers]]
-# name = "telegram"
-# settings = { bot_token = "env:TELEGRAM_BOT_TOKEN", chat_id = "123456789" }
+name = "console"                      # only prints: replace it with this one
 
 # [[notifiers]]
 # name = "email"

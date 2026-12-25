@@ -10,19 +10,38 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
+# ranges, not exact versions: this is installed next to other packages
 dependencies = [
     "requests>=2.31",
     "pydantic>=2.7",
-    "pydantic-settings==2.16.4",  # settings from environment variables and .env
+    "pydantic-settings>=2.4,<3",  # settings from environment variables and .env
     "python-dotenv>=1.0",         # reads the secrets miharu.toml points at from .env
-    "haashi==1.8.1",              # logger, error log, atomic file writes
+    "haashi>=1.8,<2",             # logger, error log, atomic file writes
 ]
+authors = [{ name = "Haashiraaa" }]
+keywords = ["logs", "monitoring", "systemd", "journald", "alerts"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Monitoring",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/Haashiraaa/miharu"
+Changelog = "https://github.com/Haashiraaa/miharu/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Haashiraaa/miharu/issues"
 
 [project.scripts]
 miharu = "miharu.scripts.cli:main"
 
 [project.optional-dependencies]
+claude = ["anthropic>=2.25,<3"]  # the AI report
 dev = [
+    "anthropic==2.25.0",
     "ruff==0.17.1",
     "pyright==1.1.414",
     "pytest==9.1.1",
@@ -34,6 +53,7 @@ dev = [
 include = ["miharu*"]
 
 [tool.setuptools.package-data]
+miharu = ["py.typed"]
 "miharu.scripts.setup" = ["*.toml"]
 
 [tool.pytest.ini_options]

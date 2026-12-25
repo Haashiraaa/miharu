@@ -88,6 +88,13 @@ def test_timers_are_written_but_not_installed(server: Path, capsys: pytest.Captu
     assert "sudo systemctl enable --now" in capsys.readouterr().out
 
 
+def test_the_report_gets_a_timer_only_when_it_is_on() -> None:
+    folder, program = Path("/srv/x"), Path("/usr/bin/miharu")
+    assert "miharu-report.timer" not in units(folder, program, "me", time(23, 50), report=False)
+    found = units(folder, program, "me", time(23, 50), report=True)
+    assert "OnCalendar=*-*-* 00:10:00 UTC" in found["miharu-report.timer"]
+
+
 def test_a_folder_systemd_would_misread_is_refused() -> None:
     with pytest.raises(ConfigError, match="special character"):
-        units(Path("/srv/my app"), Path("/usr/bin/miharu"), "me", time(6))
+        units(Path("/srv/my app"), Path("/usr/bin/miharu"), "me", time(6), report=False)

@@ -1,7 +1,7 @@
 """Shared test setup. Tests are laid out like the package: miharu/checks/http.py is tested in
 tests/checks/test_http.py.
 
-No test reaches the network, systemd or the journal, and each runs in a folder of its own, so a
+No test reaches the network (one talks to a server it starts itself), systemd or the journal, and each runs in a folder of its own, so a
 real miharu.toml, .env or data folder is never read or written.
 """
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from miharu.exceptions.errors import SendFailed
 from miharu.logger import logger, report_error
-from miharu.notifiers import Console, Email, Telegram  # noqa: F401  (importing registers them)
+from miharu.notifiers import Console, Email  # noqa: F401  (importing registers them)
 from miharu.notifiers.base import Notifier
 from miharu.schemas import Config
 

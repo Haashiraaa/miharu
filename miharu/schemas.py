@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Annotated, Any
+from datetime import date, datetime
+from pathlib import Path
+from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr
 
@@ -19,6 +21,22 @@ class LogLine:
     at: datetime
     service: str
     message: str
+
+
+@dataclass(frozen=True)
+class Tool:
+    """One thing the AI may look up. `settings` describes what `run` takes."""
+
+    name: str
+    description: str
+    settings: type[BaseModel]
+    run: Callable[[dict[str, Any]], str]
+
+
+@dataclass(frozen=True)
+class Answer:
+    text: str
+    usd: float  # what it cost, estimated
 
 
 # --------------------------------------------------------------------------------------
@@ -79,6 +97,13 @@ class DigestConfig(Strict):
     skip: list[Regex] = []  # lines that are counted but not saved
 
 
+class ReportConfig(Strict):
+    ai: PluginChoice
+    about: str = ""  # what the app is, in the owner's words
+    commands: dict[str, Annotated[list[str], Field(min_length=1)]] = {}
+    code_dir: Path | None = None  # a git folder the AI may read
+
+
 class Config(Strict):
     """miharu.toml. See miharu/scripts/setup/example.toml for what each setting does."""
 
@@ -93,6 +118,7 @@ class Config(Strict):
     alike: list[Replace] = []
     alarm: AlarmConfig = AlarmConfig()
     digest: DigestConfig = DigestConfig()
+    report: ReportConfig | None = None  # no AI unless this is filled in
 
 
 # --------------------------------------------------------------------------------------
@@ -113,9 +139,8 @@ class RequestsSettings(Strict):
     pattern: Regex = r'"[A-Z]+ \S+ HTTP/[\d.]+" (\d{3})\b'
 
 
-class TelegramSettings(Strict):
-    bot_token: SecretStr = Field(min_length=1)
-    chat_id: str = Field(min_length=1)
+class ErrorsSettings(Strict):
+    files: list[Path] = Field(min_length=1)  # each an errors_log.jsonl
 
 
 class EmailSettings(Strict):
@@ -127,3 +152,43 @@ class EmailSettings(Strict):
     password: SecretStr = Field(min_length=1)
     sender: str = ""  # empty: the same as user
     to: str = Field(min_length=1)
+
+
+class ClaudeSettings(Strict):
+    api_key: SecretStr = Field(min_length=1)
+    model: str = "claude-sonnet-5-6"
+    effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
+    max_usd: float = Field(default=0.5, gt=0)  # for one report
+    max_turns: int = Field(default=20, ge=1)
+    max_output: int = Field(default=8000, ge=2000)  # tokens for one answer, thinking included
+    price_in: float = Field(default=2, gt=0)  # dollars for a million tokens, for max_usd
+    price_out: float = Field(default=10, gt=0)
+
+
+# --------------------------------------------------------------------------------------
+# What the AI gives each look-up (lookup.py)
+# --------------------------------------------------------------------------------------
+class SearchLog(Strict):
+    day: date
+    text: str = Field(min_length=2)
+    service: str = ""
+
+
+class ReadLog(Strict):
+    day: date
+    start: str = Field(pattern=r"^\d\d:\d\d$")
+    end: str = Field(pattern=r"^\d\d:\d\d$")
+    service: str = ""
+
+
+class RunCommand(Strict):
+    name: str
+
+
+class SearchCode(Strict):
+    text: str = Field(min_length=3)
+
+
+class ReadCode(Strict):
+    file: str
+    line: int = Field(default=1, ge=1)

@@ -10,7 +10,7 @@ from miharu.exceptions.errors import ConfigError
 from miharu.scripts.setup.config import EXAMPLE
 
 BASE = 'name = "Shop"\nservices = ["shop-*"]\n'
-TELEGRAM = '[[notifiers]]\nname = "telegram"\nsettings = { bot_token = "env:BOT", chat_id = "4" }\n'
+EMAIL = '[[notifiers]]\nname = "email"\nsettings = { password = "env:MAIL_KEY" }\n'
 
 
 def _write(folder: Path, text: str) -> None:
@@ -27,16 +27,16 @@ def test_the_example_is_valid(own_folder: Path) -> None:
 def test_secrets_come_from_env_file_and_the_environment_wins(
     own_folder: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _write(own_folder, BASE + TELEGRAM)
-    (own_folder / ".env").write_text("BOT=from-file\n")
-    assert load_config().notifiers[0].settings["bot_token"] == "from-file"
-    monkeypatch.setenv("BOT", "from-environment")
-    assert load_config().notifiers[0].settings["bot_token"] == "from-environment"
+    _write(own_folder, BASE + EMAIL)
+    (own_folder / ".env").write_text("MAIL_KEY=from-file\n")
+    assert load_config().notifiers[0].settings["password"] == "from-file"
+    monkeypatch.setenv("MAIL_KEY", "from-environment")
+    assert load_config().notifiers[0].settings["password"] == "from-environment"
 
 
 def test_a_missing_secret_is_named(own_folder: Path) -> None:
-    _write(own_folder, BASE + TELEGRAM)
-    with pytest.raises(ConfigError, match="BOT is not set"):
+    _write(own_folder, BASE + EMAIL)
+    with pytest.raises(ConfigError, match="MAIL_KEY is not set"):
         load_config()
 
 

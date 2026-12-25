@@ -17,7 +17,9 @@ Releases happen **only from `main`**.
 3. That pull request only holds the new `CHANGELOG.md` section and the version bump
    (`pyproject.toml`, `.release-please-manifest.json`).
 4. **A person merges that pull request when they want to ship.** Merging creates the tag
-   `vX.Y.Z` and a GitHub Release with the same notes. Until then nothing is tagged.
+   `vX.Y.Z` and a GitHub Release with the same notes, and then the same workflow builds the
+   package and publishes it to [PyPI](https://pypi.org/project/miharu/). Until then nothing is
+   tagged or published. A version on PyPI can never be replaced, only followed by a newer one.
 5. Servers install a tag, not a branch tip.
 
 ## What each commit type does
@@ -37,13 +39,19 @@ warns about any commit on a branch that is not in this form. It never fails the 
 
 1. **Allow Actions to open pull requests:** Settings → Actions → General → Workflow permissions →
    tick "Allow GitHub Actions to create and approve pull requests".
-2. **Create the token** `RELEASE_PLEASE_TOKEN`: a fine-grained personal access token for this
-   repository only, with *Contents: read and write* and *Pull requests: read and write*. Save it
-   as a repository secret with that exact name. Pull requests opened by the default token do not
-   trigger CI, so without it the required `ci-ok` check never runs on the release pull request.
+2. **Or create a token instead** (then step 1 is not needed): a fine-grained personal access token
+   for this repository only, with *Contents: read and write* and *Pull requests: read and write*,
+   saved as a repository secret named exactly `RELEASE_PLEASE_TOKEN`.
 3. **Protect `main`:** Settings → Rules → Rulesets (or Branches) → target `main`: require a pull
-   request, require the status check **`ci-ok`**, and block force pushes and deletion. Private
-   repositories on GitHub's Free plan may not enforce this; then rely on deploying tags only.
+   request, and block force pushes and deletion. If you also require the status check **`ci-ok`**,
+   let yourself bypass the rule: CI skips release pull requests on purpose (see below), so the
+   check never appears on them.
+
+4. **Let the workflow publish to PyPI** (trusted publishing, so there is no token to keep): on
+   PyPI, signed in, open [Publishing](https://pypi.org/manage/account/publishing/) and add a
+   pending publisher for GitHub with project name `miharu`, owner `Haashiraaa`, repository
+   `miharu`, workflow `release.yml` and environment `pypi`. Until this is done, the publish job
+   fails and the rest of the release still works.
 
 ## First release
 
@@ -71,4 +79,6 @@ branch and on `main`. So check that `main` is green before merging a release pul
   feat(notifiers): add Discord alerts
   END_COMMIT_OVERRIDE
   ```
+- **The publish job failed:** fix the cause (usually step 4 above), then open the run in the
+  Actions tab and press "Re-run failed jobs".
 - **The Release workflow fails with a permissions error:** setup step 1 or 2 was missed.

@@ -18,7 +18,7 @@ from miharu.exceptions.errors import ConfigError
 from miharu.plugins import explain
 from miharu.schemas import Config
 
-ENV = "env:"  # bot_token = "env:TELEGRAM_BOT_TOKEN"
+ENV = "env:"  # password = "env:SMTP_PASSWORD"
 
 
 def environment(folder: Path) -> dict[str, str | None]:
