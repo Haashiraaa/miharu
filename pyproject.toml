@@ -31,6 +31,7 @@ classifiers = [
 ]
 
 [project.urls]
+Documentation = "https://github.com/Haashiraaa/miharu/blob/main/docs/README.md"
 Repository = "https://github.com/Haashiraaa/miharu"
 Changelog = "https://github.com/Haashiraaa/miharu/blob/main/CHANGELOG.md"
 Issues = "https://github.com/Haashiraaa/miharu/issues"

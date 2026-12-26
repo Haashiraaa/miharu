@@ -1,0 +1,46 @@
+# Where everything is, updating and removing
+
+## Where everything is
+
+```
+~/miharu/
+  miharu.toml              what to watch and where to send
+  .env                     passwords and keys: keep it private
+  .venv/                   the program itself
+  data/                    treat it as private
+    digest/<day>/          one folder a day: the cleaned log and the summary
+    alarm.json             what the alarm has seen and told you
+    errors/                miharu's own errors
+    systemd/               the timer files that setup timers wrote
+
+/etc/systemd/system/miharu-*     the installed copies of the timer files
+```
+
+## Change a setting
+
+Edit `miharu.toml`, then run `miharu check now` to see that the file is still right. Nothing needs a
+restart: every run reads the settings again.
+
+Run `miharu setup timers` and install the files again only when you turn on the AI report, change the
+time of the summary, or move the folder.
+
+## Update
+
+```bash
+cd ~/miharu && . .venv/bin/activate
+pip install --upgrade miharu          # with the AI report: "miharu[claude]"
+miharu check now
+```
+
+What is new is in the [changelog](../../CHANGELOG.md).
+
+## Remove
+
+```bash
+sudo systemctl disable --now miharu-alarm.timer miharu-digest.timer
+sudo rm /etc/systemd/system/miharu-*
+sudo systemctl daemon-reload
+```
+
+With the AI report on, disable `miharu-report.timer` too. After that you can delete `~/miharu`, which
+also deletes the saved logs.

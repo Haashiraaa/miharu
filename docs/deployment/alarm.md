@@ -1,0 +1,72 @@
+# The alarm
+
+Every minute, miharu looks at your apps. When something is wrong, it tells you.
+
+## What it looks for
+
+| Check | You hear about it when |
+|---|---|
+| `systemd` | an enabled service is not running, or was restarted 3 times or more in 15 minutes |
+| `http` | an address does not answer in 5 seconds, or answers with an error |
+
+`systemd` is on from the start. `http` is worth adding, because an app can be running and still not
+answer. In `miharu.toml`:
+
+```toml
+[[checks]]
+name = "http"
+settings = { url = "http://127.0.0.1:8000/health" }
+```
+
+Use any address of your app that answers when all is well.
+
+To watch something of your own, such as orders that are waiting too long, write a
+[plug-in](../plug-ins.md).
+
+## When it tells you
+
+1. **Three bad looks in a row**, about 3 minutes, before the first message. So a restart or a deploy
+   doesn't wake you up.
+2. **Again every 6 hours** while the problem is still there.
+3. **Once more when it is over.**
+
+If a message can't be sent, it tries again a minute later.
+
+You can change the first two:
+
+```toml
+[alarm]
+confirm = 3                           # looks in a row before you are told
+remind_hours = 6
+```
+
+and what counts as a service that keeps crashing:
+
+```toml
+[[checks]]
+name = "systemd"
+settings = { loop_restarts = 3, loop_minutes = 15 }
+```
+
+## Stopping an app on purpose
+
+A service that is stopped but still enabled counts as broken. Pause the alarm first:
+
+```bash
+sudo systemctl stop miharu-alarm.timer
+```
+
+Turn it on again when you are done:
+
+```bash
+sudo systemctl start miharu-alarm.timer
+```
+
+A service you stop for good should also be disabled (`sudo systemctl disable shop-old`). miharu then
+leaves it alone.
+
+## Try it by hand
+
+```bash
+miharu check now             # looks once and prints what is wrong; sends nothing
+```
