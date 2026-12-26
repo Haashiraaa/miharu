@@ -1,3 +1,5 @@
+# The guide, step by step: https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/README.md
+#
 # What miharu watches and where it sends. Secrets stay in .env: "env:NAME" is replaced by the
 # variable NAME. Try it with: miharu check now, then miharu check channels
 
