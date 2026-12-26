@@ -16,13 +16,12 @@ The summary comes at 06:00 UTC. For another time, add it, also in UTC: `miharu s
 
 ## Install them
 
-Copy the commands it printed. They look like this, with your own folder:
-
 ```bash
-sudo cp /home/you/miharu/data/systemd/miharu-* /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now miharu-alarm.timer miharu-digest.timer
+miharu setup timers --install
 ```
+
+It runs the commands that it printed before, and `sudo` asks for your password. You can also copy them
+and run them yourself.
 
 ## Check that it works
 
@@ -54,8 +53,8 @@ A second email says that it is working again.
 
 ## One more thing: the server itself
 
-miharu runs on the server, so it can't tell you when the whole server is off. Use a free uptime
-monitor somewhere else for that, pointed at your website.
+miharu runs on the server, so it can't tell you when the whole server is off. A free service outside
+can: see [When the whole server is off](server-down.md).
 
-**Next, if you like:** [the AI report](ai-report.md), or how [the alarm](alarm.md) and
+**Next, if you like:** [daily tests](daily-tests.md), [the AI report](ai-report.md), or how [the alarm](alarm.md) and
 [the daily summary](daily-summary.md) work.

@@ -28,5 +28,5 @@ class Section(Plugin):
 
     @abstractmethod
     def render(self, today: Any, before: list[Any]) -> list[str]:  # noqa: ANN401
-        """The lines to show. `before` is the data of the day before and the one before that,
+        """The lines to show. `before` is the data of the days still kept, the day before first,
         None where nothing was saved."""

@@ -1,6 +1,24 @@
 # Set up miharu on your server
 
-Three short steps. After each one you can see that it works before you go on.
+## The short way
+
+In a folder for miharu, with an [app password](2-email.md#get-a-password-for-miharu) for your email at
+hand:
+
+```bash
+mkdir ~/miharu && cd ~/miharu
+python3 -m venv .venv && . .venv/bin/activate
+pip install miharu
+miharu setup all
+```
+
+It asks what to watch and where to send, sends you a test email, and starts the timers after showing
+you the `sudo` commands for it. Run it again whenever you like: it keeps your settings, asks only for
+what is missing, and brings the timers up to date.
+
+## Step by step
+
+The same by hand. After each step you can see that it works before you go on.
 
 | Step | What you have at the end |
 |---|---|
@@ -8,7 +26,8 @@ Three short steps. After each one you can see that it works before you go on.
 | [2. Email](2-email.md) | a test message in your inbox |
 | [3. Timers](3-timers.md) | miharu runs by itself: the alarm every minute, the summary every morning |
 
-Then, if you want it: [turn on the AI report](ai-report.md).
+Then, if you want them: a [sign of life](server-down.md) for when the whole server is off, your own
+[daily tests](daily-tests.md), and the [AI report](ai-report.md).
 
 ## What you need
 
@@ -23,6 +42,7 @@ Then, if you want it: [turn on the AI report](ai-report.md).
 
 ```
 your apps ──> systemd (are they running?) ──> alarm, every minute ────────> email
+         │                                        └─> sign of life (optional) ─> a service outside
          └──> journal (what they log) ──────> summary, every morning ─────> email
                                                   │
                                                   └─> AI report (optional) ─> email
@@ -37,6 +57,8 @@ your apps ──> systemd (are they running?) ──> alarm, every minute ──
 ## Read more about one part
 
 - [The alarm](alarm.md)
+- [When the whole server is off](server-down.md)
+- [Daily tests](daily-tests.md)
 - [The daily summary](daily-summary.md)
 - [The AI report](ai-report.md)
 - [Where everything is, updating and removing](files-and-updates.md)

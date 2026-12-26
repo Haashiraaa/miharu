@@ -48,8 +48,7 @@ miharu jobs digest --no-send
 miharu jobs report --no-send
 ```
 
-**5. Add its timer.** Run `miharu setup timers` again and install what it writes, as in
-[step 3](3-timers.md). There is now a third timer, `miharu-report.timer`.
+**5. Add its timer.** `miharu setup timers --install`. There is now one more, `miharu-report.timer`.
 
 ## Let it see more (optional)
 

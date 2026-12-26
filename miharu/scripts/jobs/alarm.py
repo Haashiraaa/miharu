@@ -2,6 +2,8 @@
 
   miharu jobs alarm            # what the timer runs
 
+With MIHARU_HEARTBEAT_URL set it then tells the service outside that it is still watching, unless
+it had something to tell you and could not: then that service's silence alarm is the way left.
 To see what the checks find without sending anything: miharu check now
 """
 
@@ -11,7 +13,7 @@ import argparse
 import sys
 from datetime import UTC, datetime
 
-from miharu import alarm
+from miharu import alarm, heartbeat
 from miharu.config import load_config
 from miharu.files import data_dir
 
@@ -19,6 +21,8 @@ from miharu.files import data_dir
 def main() -> int:
     argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0]).parse_args()
     told = alarm.run(load_config(), data_dir() / "alarm.json", datetime.now(UTC))
+    if told:
+        heartbeat.beat()
     return 0 if told else 1
 
 

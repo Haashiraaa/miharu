@@ -33,6 +33,11 @@ Most important kinds of error and warning:
 - error x9 shop-worker: claim failed
 ```
 
+**A sign of life to a service outside**, so you also hear about it when the whole server is off.
+
+**Your own tests, every day.** An app can run and still do the wrong thing. Name a command that tries it
+out, and get an email when it fails.
+
 **An AI that looks into it, if you want one.** Claude reads the day's logs, compares them with the
 days before, and emails you what is wrong, the likely cause and what to do. It is off until you turn
 it on.
@@ -53,12 +58,12 @@ On a Linux server with systemd and Python 3.11 or newer:
 mkdir ~/miharu && cd ~/miharu
 python3 -m venv .venv && . .venv/bin/activate
 pip install miharu
-miharu setup config     # writes miharu.toml: put the names of your services in it
-miharu check now        # looks once, and tells you what it finds
+miharu setup all
 ```
 
-Next, the **[set-up guide](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/README.md)**
-takes you from here to alarms in your inbox, one step at a time.
+The last command does the whole set-up. It asks what to watch and where to send, sends you a test
+email, and starts the timers. Prefer to do each step yourself? See the
+**[set-up guide](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/README.md)**.
 
 ## Documentation
 
@@ -67,6 +72,8 @@ takes you from here to alarms in your inbox, one step at a time.
 | set miharu up on my server | [Set-up guide](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/README.md) |
 | know how the alarm decides | [The alarm](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/alarm.md) |
 | understand or change the summary | [The daily summary](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/daily-summary.md) |
+| hear about it when the server is off | [When the whole server is off](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/server-down.md) |
+| have my own tests run every day | [Daily tests](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/daily-tests.md) |
 | turn the AI on, and know its cost | [The AI report](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/ai-report.md) |
 | know what happens to private data | [Private data](https://github.com/Haashiraaa/miharu/blob/main/docs/private-data.md) |
 | fix something that isn't working | [Troubleshooting](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/troubleshooting.md) |

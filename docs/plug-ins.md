@@ -5,7 +5,7 @@ Every part of miharu that you may want to swap is a plug-in, picked by name in `
 | Kind | What it does | Built in |
 |---|---|---|
 | check | something the alarm looks at | `systemd`, `http` |
-| section | extra lines in the daily summary | `requests`, `errors` |
+| section | extra lines in the daily summary | `requests`, `errors`, `counts` |
 | notifier | a way to send messages | `email`, `console` |
 | source | where a day of logs is read from | `journald` |
 | ai | who writes the AI report | `claude` |

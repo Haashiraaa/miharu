@@ -20,7 +20,7 @@ from miharu.files import load_json, save_json
 from miharu.logger import report_error
 from miharu.report import render
 from miharu.schemas import Config, LogLine, Summary
-from miharu.sections import Errors, Requests  # noqa: F401  (importing registers them)
+from miharu.sections import Counts, Errors, Requests  # noqa: F401  (importing registers them)
 from miharu.sections.base import Section
 from miharu.sources import Journald  # noqa: F401
 from miharu.sources.base import Source

@@ -23,6 +23,8 @@ Use any address of your app that answers when all is well.
 To watch something of your own, such as orders that are waiting too long, write a
 [plug-in](../plug-ins.md).
 
+It also tells you when one of your [daily tests](daily-tests.md) fails.
+
 ## When it tells you
 
 1. **Three bad looks in a row**, about 3 minutes, before the first message. So a restart or a deploy
@@ -56,7 +58,8 @@ A service that is stopped but still enabled counts as broken. Pause the alarm fi
 sudo systemctl stop miharu-alarm.timer
 ```
 
-Turn it on again when you are done:
+If you use a [sign of life](server-down.md), pause the check on that website too. Turn the alarm on
+again when you are done:
 
 ```bash
 sudo systemctl start miharu-alarm.timer

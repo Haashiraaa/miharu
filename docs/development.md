@@ -27,8 +27,10 @@ README is shown on PyPI too, so its links must be full addresses.
 miharu/
   plugins.py     the base every plug-in builds on (registry by name, settings)
   sources/       journald.py              checks/     systemd.py, http.py
-  sections/      requests.py, errors.py   notifiers/  email.py, console.py
+  sections/      requests.py, errors.py, counts.py   notifiers/  email.py, console.py
   alarm.py       runs the checks, decides what to say and when
+  heartbeat.py   the sign of life to a service outside
+  daily_tests.py runs your own tests, and the check that tells about them
   digest.py      one day: cleans, counts, saves       report.py  the summary as text
   ai/            claude.py
   analysis.py    the AI report            lookup.py   what the AI may look at

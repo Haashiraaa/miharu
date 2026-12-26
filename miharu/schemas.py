@@ -59,6 +59,7 @@ def _service(value: str) -> str:
 
 Regex = Annotated[str, AfterValidator(_regex)]
 Service = Annotated[str, AfterValidator(_service)]
+Command = Annotated[list[str], Field(min_length=1)]  # a program and its arguments, no shell
 
 
 # --------------------------------------------------------------------------------------
@@ -97,10 +98,16 @@ class DigestConfig(Strict):
     skip: list[Regex] = []  # lines that are counted but not saved
 
 
+class DailyTestsConfig(Strict):
+    # a name is also the name of a file in <data>/tests/
+    commands: dict[Annotated[str, Field(pattern=r"^[\w-]+$")], Command] = Field(min_length=1)
+    minutes: int = Field(default=15, ge=1)  # a test that takes longer has failed
+
+
 class ReportConfig(Strict):
     ai: PluginChoice
     about: str = ""  # what the app is, in the owner's words
-    commands: dict[str, Annotated[list[str], Field(min_length=1)]] = {}
+    commands: dict[str, Command] = {}
     code_dir: Path | None = None  # a git folder the AI may read
 
 
@@ -118,6 +125,7 @@ class Config(Strict):
     alike: list[Replace] = []
     alarm: AlarmConfig = AlarmConfig()
     digest: DigestConfig = DigestConfig()
+    tests: DailyTestsConfig | None = None  # none unless this is filled in
     report: ReportConfig | None = None  # no AI unless this is filled in
 
 
@@ -137,6 +145,12 @@ class HttpSettings(Strict):
 class RequestsSettings(Strict):
     # the first group is the status code; the default fits uvicorn, nginx and Apache lines
     pattern: Regex = r'"[A-Z]+ \S+ HTTP/[\d.]+" (\d{3})\b'
+
+
+class CountsSettings(Strict):
+    lines: dict[str, Regex] = Field(min_length=1)  # what to call it -> the lines to count
+    jump: float = Field(default=3, gt=1)  # this many times the usual number is a jump...
+    at_least: int = Field(default=5, ge=1)  # ...from this many on
 
 
 class ErrorsSettings(Strict):

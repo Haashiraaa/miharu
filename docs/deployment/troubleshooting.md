@@ -33,6 +33,15 @@ there, the alarm included.
 
 **It says `sent`, but nothing arrives**: look in the spam folder, and check the address in `to`.
 
+## The heartbeat
+
+**`heartbeat: failed: the service does not know that address`**: copy the ping address again, all of it.
+
+**`no answer from that address`**: a typing mistake in it, or your server may not open web pages.
+
+**The service says your server is down, and it isn't**: look at `systemctl list-timers 'miharu-*'` and at
+the second command on top of this page. miharu is not running, or its alarm emails don't get out.
+
 ## The summary
 
 **`No log lines at all`**: when you ran it by hand, your user may not be allowed to read the logs. See

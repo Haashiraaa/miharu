@@ -13,6 +13,7 @@ from typing import Any
 
 from miharu.checks import Http, Systemd  # noqa: F401  (importing registers them)
 from miharu.checks.base import Check
+from miharu.daily_tests import DailyTests
 from miharu.files import load_json, save_json
 from miharu.logger import logger, report_error
 from miharu.schemas import AlarmConfig, Config, Problems, State
@@ -38,8 +39,10 @@ def run_check(check: Check, services: list[str], state: State, now: datetime) ->
 
 def look(config: Config, state: State, now: datetime) -> Problems:
     problems: Problems = {}
-    for choice in config.checks:
-        check = Check.from_choice(choice)
+    checks = [Check.from_choice(choice) for choice in config.checks]
+    if config.tests:
+        checks.append(DailyTests(config.tests))
+    for check in checks:
         problems |= run_check(check, list(config.services), state, now)
     return problems
 
