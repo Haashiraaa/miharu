@@ -4,6 +4,13 @@ All notable changes to miharu. Entries above the baseline are written automatica
 release-please from commit messages when a release pull request is merged (see
 [docs/releasing.md](docs/releasing.md)), so do not edit them by hand.
 
+## [0.4.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.3.1...miharu-v0.4.0) (2026-12-26)
+
+
+### Features
+
+* one-command setup, a heartbeat for when the server is off, and daily tests ([#7](https://github.com/Haashiraaa/miharu/issues/7)) ([0b90dfb](https://github.com/Haashiraaa/miharu/commit/0b90dfbb438271eb027548b1300616e4106c8731))
+
 ## [0.3.1](https://github.com/Haashiraaa/miharu/compare/miharu-v0.3.0...miharu-v0.3.1) (2026-12-26)
 
 
