@@ -53,6 +53,7 @@ def test_everything_it_printed_is_saved_and_cleaned(make_config: Make) -> None:
 
 def test_without_a_marked_line_the_last_ones_are_told() -> None:
     assert daily_tests.telling(["a", "b", "", "0 failed", "d"]) == "b | 0 failed | d"
+    assert daily_tests.telling(["[FAIL] x", "y", "[FAIL] x"]) == "[FAIL] x"
 
 
 def test_one_that_cannot_start_or_never_ends_has_failed(

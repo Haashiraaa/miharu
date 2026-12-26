@@ -54,7 +54,7 @@ def attempt(command: list[str], minutes: int) -> tuple[str | None, str]:
 
 def telling(rows: list[str]) -> str:
     """The lines worth reading on a phone: those that say FAIL or ERROR, or else the last few."""
-    rows = [row.strip() for row in rows if row.strip()]
+    rows = list(dict.fromkeys(row.strip() for row in rows if row.strip()))  # each one once
     marked = [row for row in rows if TELLING.search(row)][:TOLD_LINES]
     return JOIN.join(marked or rows[-3:])[:TOLD_CHARS]
 
