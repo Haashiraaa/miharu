@@ -10,6 +10,7 @@
   data/                    treat it as private
     digest/<day>/          one folder a day: the cleaned log and the summary
     alarm.json             what the alarm has seen and told you
+    tests/                 how the last daily tests went, and what they printed
     errors/                miharu's own errors
     systemd/               the timer files that setup timers wrote
 
@@ -21,15 +22,15 @@
 Edit `miharu.toml`, then run `miharu check now` to see that the file is still right. Nothing needs a
 restart: every run reads the settings again.
 
-Run `miharu setup timers` and install the files again only when you turn on the AI report, change the
-time of the summary, or move the folder.
+Run `miharu setup timers --install` again only when you turn on the daily tests or the AI report, change
+the time of the summary, or move the folder.
 
 ## Update
 
 ```bash
 cd ~/miharu && . .venv/bin/activate
 pip install --upgrade miharu          # with the AI report: "miharu[claude]"
-miharu check now
+miharu setup all                      # keeps your settings, tests them, updates the timers
 ```
 
 What is new is in the [changelog](../../CHANGELOG.md).
@@ -42,5 +43,5 @@ sudo rm /etc/systemd/system/miharu-*
 sudo systemctl daemon-reload
 ```
 
-With the AI report on, disable `miharu-report.timer` too. After that you can delete `~/miharu`, which
+With the daily tests or the AI report on, disable `miharu-tests.timer` or `miharu-report.timer` too. After that you can delete `~/miharu`, which
 also deletes the saved logs.

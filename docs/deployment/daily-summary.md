@@ -47,6 +47,23 @@ name = "errors"
 settings = { files = ["/srv/shop/logs/errors_log.jsonl"] }
 ```
 
+**Lines that are no error on their own**, but are one when they pile up. Give each a name and a pattern.
+With a group in the pattern, `(\w+)` here, every reason is counted apart:
+
+```toml
+[[sections]]
+name = "counts"
+settings = { lines = { "Skipped orders" = 'order \S+ skipped: (\w+)' }, jump = 3, at_least = 5 }
+```
+
+```
+Counted: Skipped orders: stock 9, Skipped orders: price 1
+- JUMP Skipped orders: stock: 9, usually about 1.3 a day
+```
+
+A jump is `jump` times the average of the days still saved, and `at_least` that many. It needs three
+saved days before it says anything.
+
 Your own numbers, such as yesterday's orders: write a [plug-in](../plug-ins.md).
 
 ## Change it

@@ -19,6 +19,8 @@ name = "systemd"                      # every enabled service runs, and none kee
 # name = "http"                       # an address answers with a success code
 # settings = { url = "http://127.0.0.1:8000/health" }
 
+# To hear about it when the whole server is off, set MIHARU_HEARTBEAT_URL in .env
+
 [alarm]
 confirm = 3                           # runs in a row before you are told, so a deploy is no alarm
 remind_hours = 6
@@ -37,6 +39,19 @@ skip = ['HTTP/[\d.]+" [23]\d\d']
 # [[sections]]
 # name = "errors"                     # errors saved with haashi's JsonlErrorLogger, with tracebacks
 # settings = { files = ["/srv/myapp/logs/errors_log.jsonl"] }
+
+# [[sections]]
+# name = "counts"                     # counts these lines, and says when there are far more than usual
+# settings = { lines = { "Skipped orders" = 'order \S+ skipped: (\w+)' }, jump = 3, at_least = 5 }
+
+# ---------- daily tests: miharu jobs tests, an hour before the summary ----------
+# Your own commands that try the app out. When one ends with an error, the alarm tells you.
+# They run in the folder of this file, exactly as written, so give the full path of the program.
+
+# [tests]
+# minutes = 15                        # one that takes longer has failed
+# [tests.commands]
+# order = ["/srv/shop/.venv/bin/python", "/srv/shop/try_an_order.py"]
 
 # ---------- the AI report: miharu jobs report, 20 minutes after the summary ----------
 # Off until you fill this in. It SENDS cleaned logs, the output of the commands and, with code_dir,

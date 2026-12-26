@@ -1,9 +1,10 @@
-"""Write the systemd units that run the jobs, and print how to install them.
+"""Write the systemd units that run the jobs, and install them if you say so.
 
-  miharu setup timers                  # writes to <data>/systemd/, for the folder you are in
+  miharu setup timers                  # writes to <data>/systemd/, and prints how to install them
+  miharu setup timers --install        # installs them too: sudo asks for your password
   miharu setup timers --at 05:30       # when the daily summary goes out (UTC)
 
-It changes nothing on the system: installing needs root, so those commands are left to you.
+The units run in the folder you are in. Without --install nothing on the system changes.
 """
 
 from __future__ import annotations
@@ -11,6 +12,8 @@ from __future__ import annotations
 import argparse
 import getpass
 import re
+import shlex
+import subprocess
 import sys
 from datetime import time
 from pathlib import Path
@@ -20,7 +23,10 @@ from haashi.utility import FileHandler
 from miharu.config import load_config
 from miharu.exceptions.errors import ConfigError
 from miharu.files import data_dir
+from miharu.schemas import Config
 
+SUMMARY_AT = time(6)
+TESTS_EARLIER = 60  # minutes before the summary
 REPORT_LATER = 20  # minutes after the summary, which takes 15 at most
 SERVICE = """\
 [Unit]
@@ -49,6 +55,9 @@ WantedBy=timers.target
 """
 
 
+# ---------- writing them ----------
+
+
 def plain(path: Path) -> Path:
     """systemd reads spaces, quotes and % in a unit file in its own way: refuse them."""
     if not re.fullmatch(r"[\w/.+@:-]+", str(path)):
@@ -61,9 +70,12 @@ def daily(at: time, minutes_later: int = 0) -> str:
     return f"*-*-* {minutes // 60:02}:{minutes % 60:02}:00 UTC"
 
 
-def units(folder: Path, program: Path, user: str, at: time, *, report: bool) -> dict[str, str]:
+def units(folder: Path, program: Path, user: str, at: time, config: Config) -> dict[str, str]:
     jobs = [("alarm", "minutely", 120, "false"), ("digest", daily(at), 900, "true")]
-    if report:
+    if config.tests:
+        limit = len(config.tests.commands) * config.tests.minutes * 60 + 60
+        jobs.append(("tests", daily(at, -TESTS_EARLIER), limit, "true"))
+    if config.report:
         jobs.append(("report", daily(at, REPORT_LATER), 1800, "true"))
     found: dict[str, str] = {}
     for job, when, limit, catch_up in jobs:
@@ -74,26 +86,66 @@ def units(folder: Path, program: Path, user: str, at: time, *, report: bool) -> 
     return found
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    parser.add_argument("--at", type=time.fromisoformat, default=time(6), help="HH:MM UTC, default 06:00")
-    args = parser.parse_args()
-    config = load_config()
+def last_time(out: Path) -> time:
+    """The time chosen when the units were last written, so that writing them again keeps it."""
+    file = out / "miharu-digest.timer"
+    found = re.search(r"(\d\d:\d\d):00 UTC", file.read_text(encoding="utf-8")) if file.is_file() else None
+    return time.fromisoformat(found.group(1)) if found else SUMMARY_AT
+
+
+def write(config: Config, at: time | None = None) -> list[Path]:
+    """Write the units to <data>/systemd/ and return the files."""
     program = Path(sys.executable).parent / "miharu"
     out = data_dir() / "systemd"
-    found = units(Path.cwd(), program, getpass.getuser(), args.at, report=config.report is not None)
+    found = units(Path.cwd(), program, getpass.getuser(), at or last_time(out), config)
     for name, content in found.items():
         FileHandler().save_txt(content, out / name)
-    timers = " ".join(name for name in found if name.endswith(".timer"))
-    print(
-        f"Wrote the units to {out}. Look at them, then install and start them with:\n\n"
-        f"  sudo cp {out}/miharu-* /etc/systemd/system/\n"
-        "  sudo systemctl daemon-reload\n"
-        f"  sudo systemctl enable --now {timers}\n\n"
-        "Then try the first two once:\n\n"
-        "  sudo systemctl start miharu-alarm.service miharu-digest.service\n"
-        "  sudo journalctl -u 'miharu-*' -n 40 --no-pager"
-    )
+    return [out / name for name in found]
+
+
+# ---------- installing them ----------
+
+
+def commands(files: list[Path]) -> list[list[str]]:
+    timers = [file.name for file in files if file.suffix == ".timer"]
+    return [
+        ["sudo", "cp", *map(str, files), "/etc/systemd/system/"],
+        ["sudo", "systemctl", "daemon-reload"],
+        ["sudo", "systemctl", "enable", "--now", *timers],
+    ]
+
+
+def show(files: list[Path]) -> str:
+    return "\n".join(f"  {shlex.join(command)}" for command in commands(files))
+
+
+def install(files: list[Path]) -> bool:
+    """Run the commands, stopping at the first that does not work."""
+    for command in commands(files):
+        try:
+            code = subprocess.run(command).returncode
+        except OSError as exc:
+            print(f"{command[0]} could not be started ({exc.strerror})")
+            return False
+        if code:
+            print(f"This did not work: {shlex.join(command)}")
+            return False
+    return True
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    parser.add_argument("--at", type=time.fromisoformat, help="HH:MM UTC, at first 06:00")
+    parser.add_argument("--install", action="store_true", help="install and start them, with sudo")
+    args = parser.parse_args()
+    files = write(load_config(), args.at)
+    print(f"Wrote the units to {files[0].parent}.")
+    if not args.install:
+        print(f"Look at them, then install and start them with:\n\n{show(files)}\n\nor: miharu setup timers --install")
+        return 0
+    if not install(files):
+        return 1
+    print("The timers are running. See them with: systemctl list-timers 'miharu-*' --no-pager")
     return 0
 
 

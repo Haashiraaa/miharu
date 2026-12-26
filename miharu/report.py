@@ -70,7 +70,7 @@ def render(today: Summary, earlier: list[Summary | None], sections: list[Section
     lines = [f"Errors: {across(days, 'ERROR', 'CRITICAL')}", f"Warnings: {across(days, 'WARNING')}"]
     lines += service_lines(today)
     for section in sections:
-        lines += section_lines(section, today, earlier[:2])
+        lines += section_lines(section, today, earlier)
     if issues := issue_lines(today, [day for day in earlier if day], shown):
         lines += ["", "Most important kinds of error and warning:", *issues]
     return "\n".join(lines)

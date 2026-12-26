@@ -1,4 +1,4 @@
-"""Write a commented miharu.toml to start from. Never replaces one that is there."""
+"""Write only a commented miharu.toml to fill in by hand. Never replaces one that is there."""
 
 from __future__ import annotations
 

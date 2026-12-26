@@ -24,7 +24,7 @@ def own_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path
     folder = tmp_path / "home"
     folder.mkdir()
     monkeypatch.chdir(folder)
-    for name in ("MIHARU_CONFIG", "MIHARU_DATA_DIR"):
+    for name in ("MIHARU_CONFIG", "MIHARU_DATA_DIR", "MIHARU_HEARTBEAT_URL", "SMTP_PASSWORD"):
         monkeypatch.delenv(name, raising=False)
     get_settings.cache_clear()
     get_error_log.cache_clear()

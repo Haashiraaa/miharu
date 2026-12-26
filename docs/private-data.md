@@ -38,5 +38,7 @@ Better still, don't let your app print it.
   private.
 - **Sent to you**, in the emails you set up.
 - **Sent to the AI's provider**, only if you turn on the [AI report](deployment/ai-report.md).
+- **A visit to one web address every minute**, only if you set up a [sign of life](deployment/server-down.md).
+  Nothing from your logs goes with it.
 
 Nothing goes anywhere else, and nothing goes to the makers of miharu.

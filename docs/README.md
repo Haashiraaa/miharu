@@ -10,6 +10,8 @@ docs/
     2-email.md              get its messages in your inbox
     3-timers.md             make it run by itself
     alarm.md                how the alarm works, and its settings
+    server-down.md          hear about it when the whole server is off
+    daily-tests.md          have your own tests run every day (optional)
     daily-summary.md        how the daily summary works, and its settings
     ai-report.md            turn on the AI report (optional)
     files-and-updates.md    where everything is; update or remove miharu

@@ -1,1 +1,1 @@
-"""Sets things up: the settings file and the systemd timers."""
+"""Sets things up: everything at once (all), or only the settings file or the timers."""

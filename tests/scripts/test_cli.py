@@ -4,15 +4,18 @@ from __future__ import annotations
 
 import json
 import stat
+from collections.abc import Callable
 from datetime import UTC, datetime, time
 from pathlib import Path
 
 import pytest
 
 from miharu.exceptions.errors import ConfigError
+from miharu.schemas import Config
 from miharu.scripts.cli import GROUPS, main, scripts_in
 from miharu.scripts.setup.timers import units
 
+Make = Callable[..., Config]
 UNIT = "Id=myapp-api.service\\nActiveState={state}\\nSubState=x\\nUnitFileState=enabled\\nType=simple\\nNRestarts=0\\n"
 
 
@@ -88,13 +91,22 @@ def test_timers_are_written_but_not_installed(server: Path, capsys: pytest.Captu
     assert "sudo systemctl enable --now" in capsys.readouterr().out
 
 
-def test_the_report_gets_a_timer_only_when_it_is_on() -> None:
+def test_the_chosen_time_is_kept_when_they_are_written_again(server: Path) -> None:
+    timer = server / "data/systemd/miharu-digest.timer"
+    assert main(["setup", "timers", "--at", "05:30"]) == main(["setup", "timers"]) == 0
+    assert "05:30:00 UTC" in timer.read_text()
+
+
+def test_the_report_and_the_tests_get_a_timer_only_when_they_are_on(make_config: Make) -> None:
     folder, program = Path("/srv/x"), Path("/usr/bin/miharu")
-    assert "miharu-report.timer" not in units(folder, program, "me", time(23, 50), report=False)
-    found = units(folder, program, "me", time(23, 50), report=True)
+    assert len(units(folder, program, "me", time(23, 50), make_config())) == 4
+    config = make_config(report={"ai": {"name": "claude"}}, tests={"commands": {"a": ["x"], "b": ["y"]}})
+    found = units(folder, program, "me", time(23, 50), config)
     assert "OnCalendar=*-*-* 00:10:00 UTC" in found["miharu-report.timer"]
+    assert "OnCalendar=*-*-* 22:50:00 UTC" in found["miharu-tests.timer"]
+    assert "TimeoutStartSec=1860" in found["miharu-tests.service"]  # both, 15 minutes each
 
 
-def test_a_folder_systemd_would_misread_is_refused() -> None:
+def test_a_folder_systemd_would_misread_is_refused(make_config: Make) -> None:
     with pytest.raises(ConfigError, match="special character"):
-        units(Path("/srv/my app"), Path("/usr/bin/miharu"), "me", time(6), report=False)
+        units(Path("/srv/my app"), Path("/usr/bin/miharu"), "me", time(6), make_config())
