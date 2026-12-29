@@ -51,6 +51,16 @@ gives the timers that right.
 **An error was in the log and no email came**: its kind was known already, the line does not say that it
 is an error, or `[watch]` is not in `miharu.toml`. See [New errors within minutes](new-errors.md).
 
+## What is normal
+
+**A message about a number that is fine**: something about your server changed, such as a bigger job at
+night. It is learned within a day or two. For a number of your own, set `least` higher.
+
+**`The command meter does not work`**: the command has to print one number and nothing else. Run it by hand
+as miharu's user.
+
+**`still learning`** in `miharu check normal`: it needs three days that include this time of day.
+
 ## The summary
 
 **`No log lines at all`**: when you ran it by hand, your user may not be allowed to read the logs. See

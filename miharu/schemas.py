@@ -24,6 +24,20 @@ class LogLine:
 
 
 @dataclass(frozen=True)
+class Measure:
+    """One number of this moment. What is usual for it is learned (normal.py)."""
+
+    label: str  # names it in messages, and what was learned about it: keep it the same
+    value: float
+    unit: str = ""
+    least: float = 0  # a smaller difference from the usual is never worth a message...
+    share: float = 0  # ...nor one smaller than this part of the usual
+    tell: Literal["high", "low", "both"] = "high"
+    almost: float | None = None  # from here on it is a problem, whatever is usual
+    fills: bool = False  # it can only grow to 100, so say when it will get there
+
+
+@dataclass(frozen=True)
 class Tool:
     """One thing the AI may look up. `settings` describes what `run` takes."""
 
@@ -146,6 +160,13 @@ class WatchConfig(Strict):
     at_least: int = Field(default=20, ge=2)  # ...and this many is far more than usual
 
 
+class NormalConfig(Strict):
+    """Learns what is usual for the server's numbers, and tells when one is not (normal.py)."""
+
+    minutes: int = Field(default=10, ge=3)  # looks back this far: most of it has to be unusual
+    full_in_days: float = Field(default=3, gt=0)  # tell when a disk will be full this soon
+
+
 class DigestConfig(Strict):
     keep_days: int = Field(default=14, ge=3)  # 3: today and the two days it is compared with
     shown: int = Field(default=8, ge=1)  # kinds of problem listed in the message
@@ -201,6 +222,8 @@ class Config(Strict):
     alike: list[Replace] = []
     alarm: AlarmConfig = AlarmConfig()
     watch: WatchConfig | None = None  # none unless [watch] is there
+    normal: NormalConfig | None = None  # none unless [normal] is there
+    meters: list[PluginChoice] = []  # your own numbers, beside the built-in ones
     digest: DigestConfig = DigestConfig()
     tests: DailyTestsConfig | None = None  # none unless this is filled in
     report: ReportConfig | None = None  # no AI unless this is filled in
@@ -225,6 +248,15 @@ class SystemdSettings(Strict):
 class HttpSettings(Strict):
     url: str = Field(pattern=r"^https?://")
     timeout: float = Field(default=5, gt=0, le=60)
+
+
+class CommandMeterSettings(Strict):
+    label: str = Field(min_length=1)  # what to call the number
+    command: Command  # prints one number
+    unit: str = ""
+    tell: Literal["high", "low", "both"] = "both"
+    least: float = Field(default=0, ge=0)  # a smaller difference is not worth a message
+    timeout: float = Field(default=10, gt=0, le=30)
 
 
 class RequestsSettings(Strict):

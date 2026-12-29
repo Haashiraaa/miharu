@@ -23,6 +23,7 @@ from miharu.files import data_dir, load_json, save_json
 from miharu.live import Logs, services_text, summary_text
 from miharu.logger import logger, report_error
 from miharu.lookup import make, tools
+from miharu.normal import numbers_text
 from miharu.schemas import (
     Block,
     Config,
@@ -150,6 +151,7 @@ def question(config: Config, report: ReportConfig, logs: Logs, problems: Problem
         f"It is {now:%Y-%m-%d %H:%M}. All times are UTC.",
         "The alarm said:\n" + "\n".join(f"- {logs.cleaner.clean(says)}" for says in problems.values()),
         f"<services>\n{services_now(config)}\n</services>",
+        *([f"<numbers>\n{numbers_text(config, now)}\n</numbers>"] if config.normal else []),
         f'<log what="the last {BEFORE.seconds // 60} minutes">\n{log_before(logs, now)}\n</log>',
     ]
     if report.commands:

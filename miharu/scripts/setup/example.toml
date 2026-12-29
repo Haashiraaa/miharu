@@ -33,6 +33,16 @@ wait_minutes = 15                     # at least this long between two of these 
 # jump = 3                            # one hour with 3 times the errors of a usual day...
 # at_least = 20                       # ...and 20 or more is far more than usual
 
+# ---------- what is normal: disk, memory, CPU and answer times, by the same job ----------
+
+[normal]                              # learns for 3 days, then tells when a number is far from usual
+minutes = 10                          # for most of this long
+full_in_days = 3                      # and tells when a disk will be full this soon
+
+# [[meters]]                          # a number of your own: any command that prints one
+# name = "command"
+# settings = { label = "Orders waiting", command = ["/srv/shop/count_orders.sh"], tell = "high", least = 5 }
+
 # ---------- the daily summary: miharu jobs digest ----------
 
 [digest]

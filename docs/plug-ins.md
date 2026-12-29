@@ -5,6 +5,7 @@ Every part of miharu that you may want to swap is a plug-in, picked by name in `
 | Kind | What it does | Built in |
 |---|---|---|
 | check | something the alarm looks at | `systemd`, `http` |
+| meter | a number whose [normal range](deployment/normal.md) is learned | `disk`, `memory`, `cpu`, `http`, `command` |
 | section | extra lines in the daily summary | `requests`, `errors`, `counts` |
 | notifier | a way to send messages | `email`, `console` |
 | source | where the logs are read from | `journald` |
@@ -50,6 +51,7 @@ Each kind has a `base.py` that says what to write:
 | Kind | You write | Look at |
 |---|---|---|
 | check | `run()` | [checks/base.py](../miharu/checks/base.py), [http.py](../miharu/checks/http.py) |
+| meter | `measure()` | [meters/base.py](../miharu/meters/base.py), [memory.py](../miharu/meters/memory.py) |
 | section | `data()` and `render()`, and `see()` to read log lines | [sections/base.py](../miharu/sections/base.py), [requests.py](../miharu/sections/requests.py) |
 | notifier | `send()` | [notifiers/base.py](../miharu/notifiers/base.py), [email.py](../miharu/notifiers/email.py) |
 | source | `read()`, and `since()` if it can start in the middle of a day | [sources/base.py](../miharu/sources/base.py), [journald.py](../miharu/sources/journald.py) |

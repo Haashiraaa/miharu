@@ -47,6 +47,15 @@ Most important kinds of error and warning:
 - error x9 shop-worker: claim failed
 ```
 
+**A warning before it breaks.** miharu learns what is normal for your server's disk, memory, CPU and answer
+times, and for numbers of your own. It tells you when one is far from usual, or when a disk will be full.
+
+```
+[Shop] Something is not normal
+
+- Disk / will be full in about 3 days: it is at 81% and grows by 7% a day. (for 2 min)
+```
+
 **A sign of life to a service outside**, so you also hear about it when the whole server is off.
 
 **Your own tests, every day.** An app can run and still do the wrong thing. Name a command that tries it
@@ -92,6 +101,7 @@ email, and starts the timers. Prefer to do each step yourself? See the
 | set miharu up on my server | [Set-up guide](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/README.md) |
 | know how the alarm decides | [The alarm](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/alarm.md) |
 | hear about new errors within minutes | [New errors](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/new-errors.md) |
+| be told before a disk is full | [What is normal](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/normal.md) |
 | understand or change the summary | [The daily summary](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/daily-summary.md) |
 | hear about it when the server is off | [When the whole server is off](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/server-down.md) |
 | have my own tests run every day | [Daily tests](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/daily-tests.md) |
