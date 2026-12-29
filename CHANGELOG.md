@@ -4,6 +4,13 @@ All notable changes to miharu. Entries above the baseline are written automatica
 release-please from commit messages when a release pull request is merged (see
 [docs/releasing.md](docs/releasing.md)), so do not edit them by hand.
 
+## [0.11.1](https://github.com/Haashiraaa/miharu/compare/miharu-v0.11.0...miharu-v0.11.1) (2026-12-29)
+
+
+### Bug fixes
+
+* **connector:** let Claude see which services run ([#23](https://github.com/Haashiraaa/miharu/issues/23)) ([1593cd1](https://github.com/Haashiraaa/miharu/commit/1593cd16b22b2d18b62afd3a85cbac6543c4fad7))
+
 ## [0.11.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.10.0...miharu-v0.11.0) (2026-12-29)
 
 
