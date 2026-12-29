@@ -15,6 +15,7 @@ docs/
     daily-tests.md          have your own tests run every day (optional)
     daily-summary.md        how the daily summary works, and its settings
     ai-report.md            turn on the AI report (optional)
+    connect-claude.md       let Claude read the logs when you ask it (optional)
     files-and-updates.md    where everything is; update or remove miharu
     troubleshooting.md      what a message means and what to do
   private-data.md           what is taken out of your logs, and what can't be

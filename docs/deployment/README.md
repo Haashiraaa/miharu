@@ -29,7 +29,8 @@ The same by hand. After each step you can see that it works before you go on.
 You also hear about [new errors within minutes](new-errors.md), without doing anything for it.
 
 Then, if you want them: a [sign of life](server-down.md) for when the whole server is off, your own
-[daily tests](daily-tests.md), and the [AI report](ai-report.md).
+[daily tests](daily-tests.md), the [AI report](ai-report.md), and a
+[connection to Claude](connect-claude.md) to ask about your logs in a chat.
 
 ## What you need
 
@@ -53,8 +54,8 @@ your apps ──> systemd (are they running?) ──> alarm, every minute ──
 
 - **systemd** starts your apps and keeps them running. The **journal** is where it keeps what they
   print.
-- A **timer** is systemd's way to run something on a schedule. miharu has no program of its own that
-  runs all the time: a timer starts it, it looks, and it stops.
+- A **timer** is systemd's way to run something on a schedule. A timer starts miharu, it looks, and it
+  stops. Only the optional [connector](connect-claude.md) runs all the time.
 - `miharu.toml` says what to watch and where to send. `.env` holds the passwords.
 
 ## Read more about one part
@@ -65,5 +66,6 @@ your apps ──> systemd (are they running?) ──> alarm, every minute ──
 - [Daily tests](daily-tests.md)
 - [The daily summary](daily-summary.md)
 - [The AI report](ai-report.md)
+- [Connect to Claude](connect-claude.md)
 - [Where everything is, updating and removing](files-and-updates.md)
 - [Troubleshooting](troubleshooting.md)

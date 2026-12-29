@@ -74,6 +74,8 @@ skip = ['HTTP/[\d.]+" [23]\d\d']
 # disk = ["df", "-h"]
 # memory = ["free", "-m"]
 
+# To ask Claude about the logs in a chat, run: miharu setup connector
+
 # ---------- where messages go, in this order ----------
 # Alarms go to all of them, the summary and the report to the first that takes it.
 

@@ -11,11 +11,13 @@
     digest/<day>/          one folder a day: the cleaned log and the summary
     alarm.json             what the alarm has seen and told you
     watch.json             which errors are known, and what still has to be told
+    connector/             the hash of the connector's password
     tests/                 how the last daily tests went, and what they printed
     errors/                miharu's own errors
     systemd/               the timer files that setup timers wrote
 
 /etc/systemd/system/miharu-*     the installed copies of the timer files
+/var/lib/miharu-connector/       which apps signed in to the connector, if you use it
 ```
 
 ## Change a setting
@@ -31,6 +33,7 @@ the time of the summary, or move the folder.
 ```bash
 cd ~/miharu && . .venv/bin/activate
 pip install --upgrade miharu          # with the AI report: "miharu[claude]"
+sudo systemctl restart miharu-connector   # only if you use the connector
 miharu setup all                      # keeps your settings, tests them, updates the timers
 ```
 
@@ -40,6 +43,7 @@ need a line in `miharu.toml`:
 | Since | To get | Add |
 |---|---|---|
 | 0.5 | [new errors within minutes](new-errors.md) | `[watch]` |
+| 0.7 | [your logs in a chat with Claude](connect-claude.md) | `miharu setup connector` |
 
 ## Remove
 
@@ -49,5 +53,6 @@ sudo rm /etc/systemd/system/miharu-*
 sudo systemctl daemon-reload
 ```
 
-With the daily tests or the AI report on, disable `miharu-tests.timer` or `miharu-report.timer` too. After that you can delete `~/miharu`, which
+With the daily tests or the AI report on, disable `miharu-tests.timer` or `miharu-report.timer` too. With the connector, see
+[how to turn it off](connect-claude.md#later) and delete `/var/lib/private/miharu-connector`. After that you can delete `~/miharu`, which
 also deletes the saved logs.

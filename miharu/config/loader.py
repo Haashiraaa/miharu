@@ -51,17 +51,39 @@ def import_plugins(modules: list[str], folder: Path) -> None:
             raise ConfigError(f"plug-in module {module!r} could not be imported: {exc}") from exc
 
 
-def load_config(path: Path | None = None) -> Config:
-    path = (path or get_settings().config).expanduser().resolve()
+def config_path() -> Path:
+    return get_settings().config.expanduser().resolve()
+
+
+def read_toml(path: Path) -> dict[str, Any]:
     try:
-        raw = tomllib.loads(path.read_text(encoding="utf-8"))
+        return tomllib.loads(path.read_text(encoding="utf-8"))
     except OSError:
         raise ConfigError(f"{path} could not be read. Make one: miharu setup config") from None
     except ValueError as exc:
         raise ConfigError(f"{path} is not valid TOML: {exc}") from None
+
+
+def load_config(path: Path | None = None) -> Config:
+    path = (path or get_settings().config).expanduser().resolve()
+    raw = read_toml(path)
     try:
         config = Config.model_validate(fill_in(raw, environment(path.parent)))
     except ValidationError as exc:
         raise ConfigError(f"{path.name}: {explain(exc)}") from None
     import_plugins(config.plugins, path.parent)
     return config
+
+
+READING = ("name", "services", "source", "digest", "clean", "alike", "connector")
+
+
+def load_reading_config() -> Config:
+    """Only what reading the logs takes. The connector runs as a user who can't open .env, so no
+    secret is filled in, and none of your own plug-ins is imported: they may need one."""
+    path = config_path()
+    raw = read_toml(path)
+    try:
+        return Config.model_validate({key: raw[key] for key in READING if key in raw})
+    except ValidationError as exc:
+        raise ConfigError(f"{path.name}: {explain(exc)}") from None

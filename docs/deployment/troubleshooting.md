@@ -67,6 +67,24 @@ number, look at the [Claude Console](https://platform.claude.com): often the cre
 
 **`nothing is saved for ...`**: run `miharu jobs digest --no-send` first.
 
+## The connector
+
+First: `sudo systemctl status miharu-connector` and `sudo journalctl -u miharu-connector -n 40`.
+
+**Claude says it couldn't reach the server**: run `curl -i https://miharu.example.com/mcp` on your own
+computer. `401` is right. No answer means the DNS record or the firewall (ports 80 and 443) is not ready.
+`502` means the service is not running.
+
+**`421`**: the address in `[connector]` is not the one you used, or your web server does not pass on `Host`.
+
+**`Too many tries`**: five wrong passwords in 15 minutes. Wait, or make a new one with
+`miharu setup connector --new-password`.
+
+**The service does not start, and it says `Permission denied`**: its user can't read the program or a saved
+day. `ls -l data/digest` should show that others may read (`r--` at the end).
+
+**It worked, and now it asks to sign in again**: 60 days without use, or a new password.
+
 ## Still stuck?
 
 [Open an issue](https://github.com/Haashiraaa/miharu/issues) with the command you ran and what it

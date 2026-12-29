@@ -41,8 +41,10 @@ miharu = "miharu.scripts.cli:main"
 
 [project.optional-dependencies]
 claude = ["anthropic>=2.25,<3"]  # the AI report
+connector = ["mcp>=2.4,<3"]      # lets Claude read the cleaned logs when you ask it to
 dev = [
     "anthropic==2.25.0",
+    "mcp==2.4.1",
     "ruff==0.17.1",
     "pyright==1.1.414",
     "pytest==9.1.1",
