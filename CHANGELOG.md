@@ -4,6 +4,13 @@ All notable changes to miharu. Entries above the baseline are written automatica
 release-please from commit messages when a release pull request is merged (see
 [docs/releasing.md](docs/releasing.md)), so do not edit them by hand.
 
+## [0.11.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.10.0...miharu-v0.11.0) (2026-12-29)
+
+
+### Features
+
+* watch Docker containers too ([#21](https://github.com/Haashiraaa/miharu/issues/21)) ([e68c420](https://github.com/Haashiraaa/miharu/commit/e68c420946e911e781adb42c043ba708f5c81382))
+
 ## [0.10.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.9.0...miharu-v0.10.0) (2026-12-29)
 
 
