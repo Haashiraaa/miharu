@@ -29,7 +29,7 @@ The same by hand. After each step you can see that it works before you go on.
 You also hear about [new errors within minutes](new-errors.md) and about
 [numbers that are not normal](normal.md), without doing anything for it.
 
-Then, if you want them: a [sign of life](server-down.md) for when the whole server is off, your own
+Then, if you want them: [which release a problem came after](releases.md), a [sign of life](server-down.md) for when the whole server is off, your own
 [daily tests](daily-tests.md), the [AI report](ai-report.md), the
 [likely cause straight after an alarm](explain.md), and a
 [connection to Claude](connect-claude.md) to ask about your logs in a chat.
@@ -67,6 +67,7 @@ your server ──> disk, memory, CPU ────> what is normal, every minute
 - [The alarm](alarm.md)
 - [New errors within minutes](new-errors.md)
 - [What is normal](normal.md)
+- [Which release did it](releases.md)
 - [When the whole server is off](server-down.md)
 - [Daily tests](daily-tests.md)
 - [The daily summary](daily-summary.md)

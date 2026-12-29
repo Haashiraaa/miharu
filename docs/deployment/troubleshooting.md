@@ -61,6 +61,12 @@ as miharu's user.
 
 **`still learning`** in `miharu check normal`: it needs three days that include this time of day.
 
+## Releases
+
+**`The command in [releases] prints no version`**: run the command by hand as miharu's user. With git,
+`detected dubious ownership` means the folder belongs to another user: allow it with
+`git config --global --add safe.directory /srv/shop`.
+
 ## The summary
 
 **`No log lines at all`**: when you ran it by hand, your user may not be allowed to read the logs. See

@@ -22,6 +22,7 @@ from miharu.exceptions.errors import SourceError
 from miharu.explain import ask
 from miharu.files import data_dir, load_json, save_json
 from miharu.logger import logger, report_error
+from miharu.releases import after
 from miharu.schemas import (
     Block,
     Config,
@@ -105,7 +106,7 @@ class Reading:
 
 
 def entry(line: LogLine) -> dict[str, Any]:
-    return {"service": line.service, "first": f"{line.at:%H:%M}", "says": line.message[:EXAMPLE]}
+    return {"service": line.service, "first": f"{line.at:%H:%M}", "at": line.at.isoformat(), "says": line.message[:EXAMPLE]}
 
 
 def fresh(state: State, config: Config, now: datetime) -> bool:
@@ -170,6 +171,7 @@ def jumps(config: Config, rules: WatchConfig, state: State, now: datetime) -> No
         if totals[kind] >= rules.jump * (normal := usual(kind, days)):
             found = {name: state["recent"][kind][name] for name in ("service", "first", "says")}
             state["pending"][kind] = {**found, "count": totals[kind], "usual": normal}
+            state["pending"][kind]["at"] = now.isoformat()  # no single moment began it: the hour that ends now
             told[kind] = now.isoformat()
 
 
@@ -196,9 +198,17 @@ def items(found: list[dict[str, Any]], shown: int) -> tuple[Item, ...]:
 
 
 def how_often(e: dict[str, Any]) -> str:
+    link = f", {e['after']}" if "after" in e else ""
     if "usual" in e:
-        return f"x{e['count']} in an hour, usually about {e['usual']:.1f} a day"
-    return f"x{e['count']} since {e['first']} UTC"
+        return f"x{e['count']} in an hour, usually about {e['usual']:.1f} a day{link}"
+    return f"x{e['count']} since {e['first']} UTC{link}"
+
+
+def link(config: Config, pending: dict[str, dict[str, Any]]) -> None:
+    """Note with each kind which release it came after, if one was put on shortly before."""
+    for e in pending.values():
+        if "at" in e and (found := after(config, datetime.fromisoformat(e["at"]))):
+            e["after"] = found
 
 
 def message(pending: dict[str, dict[str, Any]], shown: int) -> Message:
@@ -223,6 +233,7 @@ def tell_pending(config: Config, rules: WatchConfig, state: State, now: datetime
     wait = timedelta(minutes=rules.wait_minutes)
     if not state["pending"] or (last and now - datetime.fromisoformat(last) < wait):
         return True
+    link(config, state["pending"])
     results = tell(config, message(state["pending"], config.digest.shown))
     logger.info(f"new problems sent: {describe(results)}")
     if not arrived(results):

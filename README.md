@@ -47,6 +47,12 @@ Most important kinds of error and warning:
 - error x9 shop-worker: claim failed
 ```
 
+**Which release did it.** Each message says when a problem began soon after you put a new version on.
+
+```
+- shop-worker.service is not running (systemd says failed, failed). (for 2 min) It began 4 minutes after 1.80 was released.
+```
+
 **A warning before it breaks.** miharu learns what is normal for your server's disk, memory, CPU and answer
 times, and for numbers of your own. It tells you when one is far from usual, or when a disk will be full.
 
@@ -101,6 +107,7 @@ email, and starts the timers. Prefer to do each step yourself? See the
 | set miharu up on my server | [Set-up guide](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/README.md) |
 | know how the alarm decides | [The alarm](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/alarm.md) |
 | hear about new errors within minutes | [New errors](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/new-errors.md) |
+| see which release a problem came after | [Releases](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/releases.md) |
 | be told before a disk is full | [What is normal](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/normal.md) |
 | understand or change the summary | [The daily summary](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/daily-summary.md) |
 | hear about it when the server is off | [When the whole server is off](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/server-down.md) |

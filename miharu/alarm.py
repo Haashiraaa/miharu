@@ -18,6 +18,7 @@ from miharu.explain import Waiting, ask
 from miharu.files import data_dir, load_json, save_json
 from miharu.logger import logger, report_error
 from miharu.normal import Normal, meters
+from miharu.releases import ReleaseWatch, after
 from miharu.schemas import AlarmConfig, Block, Config, Item, Message, Problems, State
 from miharu.send import arrived, describe, tell
 from miharu.watch import LogWatch
@@ -43,6 +44,8 @@ def run_check(check: Check, services: list[str], state: State, now: datetime) ->
 def look(config: Config, state: State, now: datetime) -> Problems:
     problems: Problems = {}
     checks = [Check.from_choice(choice) for choice in config.checks]
+    if config.releases:  # first, so that what the others find can be linked to it
+        checks.insert(0, ReleaseWatch(config.releases))
     if config.tests:
         checks.append(DailyTests(config.tests))
     if config.watch:
@@ -80,6 +83,10 @@ def update(state: State, problems: Problems, rules: AlarmConfig, now: datetime) 
     return [key for key in problems if is_due(known[key], rules, now)], over
 
 
+def lead(words: str, link: str, end: str = "") -> str:
+    return f"{words}{link}{end}" if link else ""
+
+
 def subject(due: list[str], over: list[str]) -> str:
     """Nothing has stopped when only a number is far from usual."""
     only_numbers = all(key.startswith(f"{Normal.name}/") for key in due or over)
@@ -88,18 +95,21 @@ def subject(due: list[str], over: list[str]) -> str:
     return "Back to normal" if only_numbers else "Working again"
 
 
-def message(state: State, due: list[str], over: list[str], now: datetime) -> Message:
+def message(config: Config, state: State, due: list[str], over: list[str], now: datetime) -> Message:
     """One message covering everything there is to say."""
     known = state["problems"]
 
     def minutes(key: str) -> int:
         return int((now - datetime.fromisoformat(known[key]["since"])).total_seconds() // 60)
 
-    lines = [f"- {known[key]['text']} (for {minutes(key)} min)" for key in due]
+    def link(key: str) -> str:
+        return after(config, datetime.fromisoformat(known[key]["since"]))
+
+    lines = [f"- {known[key]['text']} (for {minutes(key)} min){lead(' It began ', link(key), '.')}" for key in due]
     if over:
         lines += ([""] if due else []) + [f"{subject([], over)}:"]
         lines += [f"- {known[key]['text']}" for key in over]
-    bad = tuple(Item(known[key]["text"], f"For {minutes(key)} min", tone="bad") for key in due)
+    bad = tuple(Item(known[key]["text"], f"For {minutes(key)} min{lead(', began ', link(key))}", tone="bad") for key in due)
     good = tuple(Item(known[key]["text"], f"Over now. It lasted {minutes(key)} min", tone="good") for key in over)
     blocks = [Block(items=bad)] if due else []
     if over:
@@ -133,7 +143,7 @@ def run(config: Config, path: Path, now: datetime) -> bool:
         logger.warning(sentence)
     told = True
     if due or over:
-        results = tell(config, message(state, due, over, now))
+        results = tell(config, message(config, state, due, over, now))
         logger.info(f"alarm sent: {describe(results)}")
         if told := arrived(results):
             ask(config, {key: problems[key] for key in due if not state["problems"][key]["told_at"]}, now)
