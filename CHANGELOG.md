@@ -4,6 +4,13 @@ All notable changes to miharu. Entries above the baseline are written automatica
 release-please from commit messages when a release pull request is merged (see
 [docs/releasing.md](docs/releasing.md)), so do not edit them by hand.
 
+## [0.9.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.8.0...miharu-v0.9.0) (2026-12-29)
+
+
+### Features
+
+* learn what is normal, and tell when a number is not ([#17](https://github.com/Haashiraaa/miharu/issues/17)) ([8e8f048](https://github.com/Haashiraaa/miharu/commit/8e8f048bc7463144a8a13a75332c88a74d3f0e42))
+
 ## [0.8.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.7.0...miharu-v0.8.0) (2026-12-29)
 
 
