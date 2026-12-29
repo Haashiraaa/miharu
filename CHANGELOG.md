@@ -4,6 +4,13 @@ All notable changes to miharu. Entries above the baseline are written automatica
 release-please from commit messages when a release pull request is merged (see
 [docs/releasing.md](docs/releasing.md)), so do not edit them by hand.
 
+## [0.6.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.5.0...miharu-v0.6.0) (2026-12-29)
+
+
+### Features
+
+* a logo, and emails with a layout ([#11](https://github.com/Haashiraaa/miharu/issues/11)) ([722fe08](https://github.com/Haashiraaa/miharu/commit/722fe0879f2f03c7d5403cf58bdae9c917e10967))
+
 ## [0.5.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.4.0...miharu-v0.5.0) (2026-12-29)
 
 
