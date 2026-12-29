@@ -45,8 +45,8 @@ need a line in `miharu.toml`:
 | Since | To get | Add |
 |---|---|---|
 | 0.5 | [new errors within minutes](new-errors.md) | `[watch]` |
-| 0.7 | [the likely cause, straight after an alarm](explain.md) | `[explain]`, then `miharu setup timers --install` |
 | 0.7 | [your logs in a chat with Claude](connect-claude.md) | `miharu setup connector` |
+| 0.8 | [the likely cause, straight after an alarm](explain.md) | `[explain]`, then `miharu setup timers --install` |
 
 ## Remove
 
