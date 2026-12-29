@@ -50,7 +50,7 @@ need a line in `miharu.toml`:
 | 0.7 | [your logs in a chat with Claude](connect-claude.md) | `miharu setup connector` |
 | 0.8 | [the likely cause, straight after an alarm](explain.md) | `[explain]`, then `miharu setup timers --install` |
 | 0.9 | [what is normal, and when a disk will be full](normal.md) | `[normal]` |
-| 0.9 | [which release a problem came after](releases.md) | `[releases]` |
+| 0.10 | [which release a problem came after](releases.md) | `[releases]` |
 
 ## Remove
 
