@@ -29,7 +29,8 @@ The same by hand. After each step you can see that it works before you go on.
 You also hear about [new errors within minutes](new-errors.md), without doing anything for it.
 
 Then, if you want them: a [sign of life](server-down.md) for when the whole server is off, your own
-[daily tests](daily-tests.md), the [AI report](ai-report.md), and a
+[daily tests](daily-tests.md), the [AI report](ai-report.md), the
+[likely cause straight after an alarm](explain.md), and a
 [connection to Claude](connect-claude.md) to ask about your logs in a chat.
 
 ## What you need
@@ -45,6 +46,7 @@ Then, if you want them: a [sign of life](server-down.md) for when the whole serv
 
 ```
 your apps ──> systemd (are they running?) ──> alarm, every minute ────────> email
+         │                                        ├─> the likely cause, by AI (optional) ─> email
          │                                        └─> sign of life (optional) ─> a service outside
          ├──> journal (what they log) ──────> new errors, every minute ───> email
          └──> journal ──────────────────────> summary, every morning ─────> email
@@ -66,6 +68,7 @@ your apps ──> systemd (are they running?) ──> alarm, every minute ──
 - [Daily tests](daily-tests.md)
 - [The daily summary](daily-summary.md)
 - [The AI report](ai-report.md)
+- [The cause, straight away](explain.md)
 - [Connect to Claude](connect-claude.md)
 - [Where everything is, updating and removing](files-and-updates.md)
 - [Troubleshooting](troubleshooting.md)

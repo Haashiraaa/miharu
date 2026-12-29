@@ -74,6 +74,13 @@ skip = ['HTTP/[\d.]+" [23]\d\d']
 # disk = ["df", "-h"]
 # memory = ["free", "-m"]
 
+# ---------- the AI explains a new problem straight away: miharu jobs explain, every minute ----------
+# A second email some minutes after the alarm, with the likely cause. Uses [report] above.
+
+# [explain]
+# max_usd = 0.20                      # for one explanation
+# max_usd_a_day = 0.60                # for all of them. Alarms still come when it is used up
+
 # To ask Claude about the logs in a chat, run: miharu setup connector
 
 # ---------- where messages go, in this order ----------

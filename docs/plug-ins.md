@@ -53,7 +53,7 @@ Each kind has a `base.py` that says what to write:
 | section | `data()` and `render()`, and `see()` to read log lines | [sections/base.py](../miharu/sections/base.py), [requests.py](../miharu/sections/requests.py) |
 | notifier | `send()` | [notifiers/base.py](../miharu/notifiers/base.py), [email.py](../miharu/notifiers/email.py) |
 | source | `read()`, and `since()` if it can start in the middle of a day | [sources/base.py](../miharu/sources/base.py), [journald.py](../miharu/sources/journald.py) |
-| ai | `write()` | [ai/base.py](../miharu/ai/base.py), [claude.py](../miharu/ai/claude.py) |
+| ai | `write()`; a `max_usd` setting is needed for `[explain]` | [ai/base.py](../miharu/ai/base.py), [claude.py](../miharu/ai/claude.py) |
 
 A notifier gets the plain text of each message through `send()`. If your channel can show more, such as
 headings and colours, write `deliver()` too: it gets the same message in parts (`Message` in

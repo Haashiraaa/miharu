@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 TIMEOUT_S = 300
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 CACHE_READ, CACHE_WRITE = 0.1, 1.25  # of the input price
+SMALL_OUTPUT, SMALL_TURNS = 4000, 8  # of a small job: room for look-ups under a low limit
 LAST = "No more look-ups are left. Write the report now from what you have."
 
 
@@ -42,6 +43,12 @@ class Claude(AI):
     name = "claude"
     settings_model = ClaudeSettings
     settings: ClaudeSettings
+
+    def spend_at_most(self, usd: float) -> None:
+        super().spend_at_most(usd)
+        output = min(self.settings.max_output, SMALL_OUTPUT)
+        turns = min(self.settings.max_turns, SMALL_TURNS)
+        self.settings = self.settings.model_copy(update={"max_output": output, "max_turns": turns})
 
     def write(self, instructions: str, question: str, tools: list[Tool]) -> Answer:
         client = connect(self.settings.api_key.get_secret_value())

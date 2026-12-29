@@ -67,6 +67,17 @@ number, look at the [Claude Console](https://platform.claude.com): often the cre
 
 **`nothing is saved for ...`**: run `miharu jobs digest --no-send` first.
 
+## The explanations
+
+**`Explanations are asked for but not made`**: `[explain]` is in `miharu.toml`, but its timer is not
+installed. Run `miharu setup timers --install`.
+
+**`No explanation for the alarm`**: the email says why. `The $0.60 for today is used up` is your own limit.
+`Claude answered 401` means the key is wrong, `400` or `429` often that the credit is used up.
+
+**An alarm came and no explanation**: it was a reminder, or the same problem was explained in the last 24
+hours. See `sudo journalctl -u miharu-explain -n 40`.
+
 ## The connector
 
 First: `sudo systemctl status miharu-connector` and `sudo journalctl -u miharu-connector -n 40`.

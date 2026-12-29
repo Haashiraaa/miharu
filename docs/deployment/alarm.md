@@ -26,6 +26,8 @@ To watch something of your own, such as orders that are waiting too long, write 
 Errors in the logs of an app that keeps running are told too: see
 [New errors within minutes](new-errors.md).
 
+To get the likely cause in a second email, see [The cause, straight away](explain.md).
+
 It also tells you when one of your [daily tests](daily-tests.md) fails.
 
 ## When it tells you

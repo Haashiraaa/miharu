@@ -75,6 +75,8 @@ def units(folder: Path, program: Path, user: str, at: time, config: Config) -> d
     if config.tests:
         limit = len(config.tests.commands) * config.tests.minutes * 60 + 60
         jobs.append(("tests", daily(at, -TESTS_EARLIER), limit, "true"))
+    if config.explain:
+        jobs.append(("explain", "minutely", 900, "false"))
     if config.report:
         jobs.append(("report", daily(at, REPORT_LATER), 1800, "true"))
     found: dict[str, str] = {}

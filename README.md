@@ -56,6 +56,9 @@ out, and get an email when it fails.
 days before, and emails you what is wrong, the likely cause and what to do. It is off until you turn
 it on.
 
+**The likely cause, minutes after the alarm.** Claude can look into a new problem straight away and send a
+second email with what is behind it. You set how much it may spend in a day. Off until you turn it on.
+
 **Ask Claude about your server.** Connect miharu to your Claude account and ask "why did the worker restart
 this morning?" in a chat. Claude reads the cleaned logs itself. Off until you turn it on.
 
@@ -93,6 +96,7 @@ email, and starts the timers. Prefer to do each step yourself? See the
 | hear about it when the server is off | [When the whole server is off](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/server-down.md) |
 | have my own tests run every day | [Daily tests](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/daily-tests.md) |
 | turn the AI on, and know its cost | [The AI report](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/ai-report.md) |
+| get the likely cause with the alarm | [The cause, straight away](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/explain.md) |
 | ask Claude about my logs in a chat | [Connect to Claude](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/connect-claude.md) |
 | know what happens to private data | [Private data](https://github.com/Haashiraaa/miharu/blob/main/docs/private-data.md) |
 | fix something that isn't working | [Troubleshooting](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/troubleshooting.md) |

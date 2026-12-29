@@ -19,6 +19,7 @@ from typing import Any
 from miharu.checks.base import Check
 from miharu.digest import saved_days
 from miharu.exceptions.errors import SourceError
+from miharu.explain import ask
 from miharu.files import data_dir, load_json, save_json
 from miharu.logger import logger, report_error
 from miharu.schemas import (
@@ -179,9 +180,13 @@ def by_count(found: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return sorted(found, key=lambda e: -e["count"])
 
 
+def sentence(e: dict[str, Any]) -> str:
+    return f"{e['service']}, {how_often(e)}: {e['says']}"
+
+
 def rows(found: list[dict[str, Any]], shown: int) -> list[str]:
     ranked = by_count(found)
-    lines = [f"- {e['service']}, {how_often(e)}: {e['says']}" for e in ranked[:shown]]
+    lines = [f"- {sentence(e)}" for e in ranked[:shown]]
     return lines + ([f"- and {len(ranked) - shown} more kinds"] if len(ranked) > shown else [])
 
 
@@ -222,6 +227,7 @@ def tell_pending(config: Config, rules: WatchConfig, state: State, now: datetime
     logger.info(f"new problems sent: {describe(results)}")
     if not arrived(results):
         return False
+    ask(config, {f"log/{kind}": sentence(e) for kind, e in state["pending"].items()}, now)
     state["pending"], state["told_at"] = {}, now.isoformat()
     return True
 
