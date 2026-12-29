@@ -160,6 +160,13 @@ class WatchConfig(Strict):
     at_least: int = Field(default=20, ge=2)  # ...and this many is far more than usual
 
 
+class ReleasesConfig(Strict):
+    """Says which release a problem came after (releases.py)."""
+
+    version: Command  # prints the version that is on the server
+    hours: float = Field(default=6, gt=0)  # a problem that begins later is not linked
+
+
 class NormalConfig(Strict):
     """Learns what is usual for the server's numbers, and tells when one is not (normal.py)."""
 
@@ -222,6 +229,7 @@ class Config(Strict):
     alike: list[Replace] = []
     alarm: AlarmConfig = AlarmConfig()
     watch: WatchConfig | None = None  # none unless [watch] is there
+    releases: ReleasesConfig | None = None  # none unless this is filled in
     normal: NormalConfig | None = None  # none unless [normal] is there
     meters: list[PluginChoice] = []  # your own numbers, beside the built-in ones
     digest: DigestConfig = DigestConfig()

@@ -43,6 +43,11 @@ full_in_days = 3                      # and tells when a disk will be full this 
 # name = "command"
 # settings = { label = "Orders waiting", command = ["/srv/shop/count_orders.sh"], tell = "high", least = 5 }
 
+# ---------- your releases: says which one a problem came after ----------
+
+# [releases]                          # a command that prints the version that is on the server
+# version = ["git", "-C", "/srv/shop", "describe", "--tags", "--always"]
+
 # ---------- the daily summary: miharu jobs digest ----------
 
 [digest]

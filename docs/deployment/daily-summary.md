@@ -21,6 +21,8 @@ Most important kinds of error and warning:
 
 - **Errors, Warnings:** how many, beside the two days before.
 - **Service starts:** how often a service was started. More than your own deploys means it crashed.
+- **Releases:** the versions you put on that day, if you told miharu
+  [how to see them](releases.md).
 - **NEW:** this kind of problem was not there on any other day still saved. Look at these first.
 - **x9:** it happened 9 times. The same problem with other numbers counts as one kind, so `order=812`
   and `order=813` are both `order=N`.

@@ -27,7 +27,7 @@ over.
 
 ## Turn it on
 
-A `miharu.toml` made with version 0.8 or newer has it already. In an older one, add this below the alarm
+A `miharu.toml` made with version 0.9 or newer has it already. In an older one, add this below the alarm
 part:
 
 ```toml

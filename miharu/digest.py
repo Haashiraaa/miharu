@@ -18,6 +18,7 @@ from haashi.utility import FileHandler
 
 from miharu.files import load_json, save_json
 from miharu.logger import report_error
+from miharu.releases import ReleasesOfDay
 from miharu.report import render
 from miharu.schemas import Config, LogLine, Message, Summary
 from miharu.sections import Counts, Errors, Requests  # noqa: F401  (importing registers them)
@@ -134,6 +135,8 @@ def write_day(config: Config, root: Path, day: date, lines: Iterable[LogLine]) -
     folder = root / day.isoformat()
     folder.mkdir(parents=True, exist_ok=True)
     sections = [Section.from_choice(choice) for choice in config.sections]
+    if config.releases:
+        sections.insert(0, ReleasesOfDay())
     part = folder / "log.part"  # takes its place at the end: a failed read keeps the old log
     with part.open("w", encoding="utf-8") as out:
         counted = Day(out, config, sections)
