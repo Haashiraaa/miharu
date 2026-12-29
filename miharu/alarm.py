@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from miharu.checks import Http, Systemd  # noqa: F401  (importing registers them)
+from miharu.checks import Docker, Http, Systemd  # noqa: F401  (importing registers them)
 from miharu.checks.base import Check
 from miharu.daily_tests import DailyTests
 from miharu.explain import Waiting, ask
@@ -43,7 +43,9 @@ def run_check(check: Check, services: list[str], state: State, now: datetime) ->
 
 def look(config: Config, state: State, now: datetime) -> Problems:
     problems: Problems = {}
-    checks = [Check.from_choice(choice) for choice in config.checks]
+    checks = [Check.from_choice(choice) for choice in config.checks if config.services or choice.name != "systemd"]
+    if config.containers and all(check.name != "docker" for check in checks):
+        checks.append(Docker())
     if config.releases:  # first, so that what the others find can be linked to it
         checks.insert(0, ReleaseWatch(config.releases))
     if config.tests:
@@ -55,7 +57,8 @@ def look(config: Config, state: State, now: datetime) -> Problems:
     if config.explain:
         checks.append(Waiting())
     for check in checks:
-        problems |= run_check(check, list(config.services), state, now)
+        names = config.containers if check.name == "docker" else config.services
+        problems |= run_check(check, list(names), state, now)
     return problems
 
 

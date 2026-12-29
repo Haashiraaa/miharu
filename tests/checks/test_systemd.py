@@ -6,10 +6,11 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from miharu.checks import systemd as s
-from miharu.schemas import State
+from miharu.schemas import State, SystemdSettings
 
 NOW = datetime(2026, 12, 25, 12, tzinfo=UTC)
 MINUTE = timedelta(minutes=1)
+RULES = SystemdSettings()
 
 
 def _unit(name: str = "shop-api", **changes: str) -> dict[str, str]:
@@ -52,16 +53,14 @@ def test_nothing_to_watch_is_a_problem(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_a_crash_loop_is_seen_even_when_each_look_finds_it_running() -> None:
     state: State = {}
-    check = s.Systemd()
-    found = [check.loops([_unit(NRestarts=str(n))], state, NOW + n * MINUTE) for n in range(4)]
+    found = [s.crash_loops({"shop-api": n}, state, RULES, NOW + n * MINUTE) for n in range(4)]
     assert found[:3] == [{}, {}, {}]
     assert "3 restarts" in "".join(found[3].values())
     # half an hour later without another restart it is over
-    assert check.loops([_unit(NRestarts="3")], state, NOW + 34 * MINUTE) == {}
+    assert s.crash_loops({"shop-api": 3}, state, RULES, NOW + 34 * MINUTE) == {}
 
 
 def test_a_manual_start_resets_the_counter_without_an_alarm() -> None:
     state: State = {}
-    check = s.Systemd()
-    check.loops([_unit(NRestarts="9")], state, NOW)
-    assert check.loops([_unit(NRestarts="0")], state, NOW + MINUTE) == {}
+    s.crash_loops({"shop-api": 9}, state, RULES, NOW)
+    assert s.crash_loops({"shop-api": 0}, state, RULES, NOW + MINUTE) == {}

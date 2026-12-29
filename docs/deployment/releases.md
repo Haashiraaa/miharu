@@ -29,6 +29,7 @@ Any other command that prints the version works too:
 | Your version is | The command |
 |---|---|
 | in a file | `["cat", "/srv/shop/VERSION"]` |
+| the tag of a Docker image | `["docker", "inspect", "--format", "{{.Config.Image}}", "shop-api-1"]` |
 | an installed Python package | `["/srv/shop/.venv/bin/python", "-c", "from importlib.metadata import version; print(version('shop'))"]` |
 
 Try it with `miharu check now`. It says so when the command does not work.

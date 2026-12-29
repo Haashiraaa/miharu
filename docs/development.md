@@ -26,9 +26,10 @@ README is shown on PyPI too, so its links must be full addresses.
 ```
 miharu/
   plugins.py     the base every plug-in builds on (registry by name, settings)
-  sources/       journald.py              checks/     systemd.py, http.py
+  sources/       journald.py, docker.py, all.py (both as one)   checks/   systemd.py, docker.py, http.py
   sections/      requests.py, errors.py, counts.py   notifiers/  email.py, console.py
   alarm.py       runs the checks, decides what to say and when
+  containers.py  asks Docker about containers
   watch.py       reads the new log lines, tells about new errors and jumps
   normal.py      learns what is usual for the numbers of meters/ (disk, memory, cpu, http, command)
   releases.py    notices a new release, says what came after one

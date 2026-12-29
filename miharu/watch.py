@@ -37,7 +37,7 @@ from miharu.schemas import (
 from miharu.sections.counts import MIN_DAYS
 from miharu.send import arrived, describe, tell
 from miharu.sources import Journald  # noqa: F401  (importing registers it)
-from miharu.sources.base import Source
+from miharu.sources.all import AllLogs
 from miharu.text import Cleaner
 
 LEARN = timedelta(hours=24)  # read quietly on the first run
@@ -127,8 +127,7 @@ def read(config: Config, rules: WatchConfig, state: State, now: datetime) -> Non
     at = min(datetime.fromisoformat(state["at"]), now)
     if not learning:  # after a pause of the timer, what is long over is left to the summary
         at = max(at, now - HOUR)
-    source = Source.from_choice(config.source)
-    lines = source.since(at, now, list(config.services))
+    lines = AllLogs(config).since(at, now)
     Reading(config, rules, state, now).go(lines, quiet=learning)
 
 

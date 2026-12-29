@@ -87,7 +87,8 @@ this morning?" in a chat. Claude reads the cleaned logs itself. Off until you tu
 
 ## Try it
 
-On a Linux server with systemd and Python 3.11 or newer:
+On a Linux server with systemd and Python 3.11 or newer. Your app can run as a systemd service, in Docker
+containers, or both:
 
 ```bash
 mkdir ~/miharu && cd ~/miharu
@@ -105,6 +106,7 @@ email, and starts the timers. Prefer to do each step yourself? See the
 | I want to... | Read |
 |---|---|
 | set miharu up on my server | [Set-up guide](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/README.md) |
+| watch an app that runs in Docker | [Docker](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/docker.md) |
 | know how the alarm decides | [The alarm](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/alarm.md) |
 | hear about new errors within minutes | [New errors](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/new-errors.md) |
 | see which release a problem came after | [Releases](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/releases.md) |

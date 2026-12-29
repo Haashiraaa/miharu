@@ -53,6 +53,9 @@ Read this before you turn it on.
 What limits the damage if something goes wrong: the connector runs as a user of its own, can't see your
 `.env` or the rest of your home folder, and can't connect to anything outside the server.
 
+**With [Docker](docker.md)**, Claude sees containers only in the days that are saved, not today. Asking Docker
+takes the rights of root, and a program that is open to the internet must not have them. The answer says so.
+
 ## Set it up
 
 **1. Make the address.** Where you manage your domain, add an **A record** for a name such as

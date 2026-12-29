@@ -51,6 +51,7 @@ need a line in `miharu.toml`:
 | 0.8 | [the likely cause, straight after an alarm](explain.md) | `[explain]`, then `miharu setup timers --install` |
 | 0.9 | [what is normal, and when a disk will be full](normal.md) | `[normal]` |
 | 0.10 | [which release a problem came after](releases.md) | `[releases]` |
+| 0.11 | [Docker containers](docker.md) watched | `containers`, then `miharu setup timers --install` |
 
 ## Remove
 
