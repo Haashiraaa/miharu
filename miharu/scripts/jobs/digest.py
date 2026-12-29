@@ -30,10 +30,10 @@ def main() -> int:
     config, root = load_config(), data_dir() / "digest"
     message = digest.run(config, root, day)
     digest.prune(root, today, config.digest.keep_days)
-    print(message)
+    print(message.body)
     if args.no_send:
         return 0
-    results = tell(config, f"Daily summary, {day:%d %b %Y} (UTC)", message, first_only=True)
+    results = tell(config, message, first_only=True)
     logger.info(f"summary sent: {describe(results)}")
     return 0 if arrived(results) else 1
 

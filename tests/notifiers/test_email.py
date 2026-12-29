@@ -8,6 +8,7 @@ import pytest
 
 from miharu.exceptions.errors import SendFailed
 from miharu.notifiers import email as e
+from miharu.schemas import Block, Item, Message, Stat
 
 SETTINGS = {"host": "smtp.example.com", "user": "me@example.com", "password": "hunter2", "to": "you@example.com"}
 
@@ -63,3 +64,27 @@ def test_a_failure_never_shows_the_password() -> None:
     with pytest.raises(SendFailed, match="SMTPAuthenticationError") as caught:
         e.Email(SETTINGS).send("s", "b")
     assert "hunter2" not in str(caught.value)
+
+
+def _html(message: Message) -> str:
+    e.Email(SETTINGS).deliver(message)
+    found = FakeSmtp.sent[-1].get_body(("html",))
+    assert found is not None
+    return found.get_content()
+
+
+def test_the_logo_is_inside_and_nothing_is_loaded_from_outside() -> None:
+    html = _html(Message("[Shop] Test", "Hello", app="Shop"))
+    raw = bytes(FakeSmtp.sent[0])
+    assert "cid:miharu-logo" in html and b"Content-ID: <miharu-logo>" in raw and b"image/png" in raw
+    assert "http" not in html and "Hello" in html
+    plain = FakeSmtp.sent[0].get_body(("plain",))
+    assert plain is not None and plain.get_content() == "Hello\n"
+
+
+def test_a_log_line_cannot_put_html_in_the_email() -> None:
+    evil = '<img src="https://evil.example/x">'
+    item = Item(evil, evil, rows=((evil, evil),), log=evil, badge=evil)
+    blocks = (Block(evil, evil, stats=(Stat(evil, evil, evil),), rows=((evil, evil),), items=(item,)),)
+    html = _html(Message(evil, evil, kind=evil, title=evil, blocks=blocks, app=evil))
+    assert "<img src=\"https" not in html and html.count("<img") == 1

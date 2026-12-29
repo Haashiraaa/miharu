@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/Haashiraaa/miharu/main/docs/logo/miharu.png" width="96" height="96" alt="miharu logo: the letter m with two eyes">
+
 # miharu
 
 [![PyPI](https://img.shields.io/pypi/v/miharu)](https://pypi.org/project/miharu/)
@@ -10,6 +12,8 @@ miharu keeps watch over the apps on your Linux server. It emails you when one st
 day's logs, and can have an AI look into what went wrong. The name is Japanese: 見張る, to keep watch.
 
 ## What you get
+
+![The four emails: an alarm, a new problem in the logs, the daily summary and the AI report](https://raw.githubusercontent.com/Haashiraaa/miharu/main/docs/logo/emails.png)
 
 **An email when something breaks**, and another when it is fixed. A quick restart is not a false alarm.
 

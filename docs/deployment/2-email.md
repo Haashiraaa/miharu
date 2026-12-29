@@ -59,4 +59,10 @@ miharu check channels
 You should see `email: sent`, and a message called **[Shop] Test** should arrive. If it doesn't, look in
 your spam folder, then in [Troubleshooting](troubleshooting.md#email).
 
+## What the emails look like
+
+Each kind of message has its own colour: red for an alarm, orange for a problem in the logs, green when
+all is well again. The logo is inside the email, so opening one loads nothing from the internet. A mail
+program that shows no HTML gets the same message as plain text. The examples in these pages show that text.
+
 **Next: [Step 3, Timers](3-timers.md)**

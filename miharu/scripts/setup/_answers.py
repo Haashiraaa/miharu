@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+from dataclasses import replace
 from getpass import getpass
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from miharu.exceptions.errors import ConfigError
 from miharu.notifiers.email import Email
 from miharu.plugins import explain
 from miharu.schemas import Config, EmailSettings
+from miharu.scripts.check.channels import TEST
 from miharu.send import SENT, deliver
 
 EXAMPLE = Path(__file__).with_name("example.toml")
@@ -96,7 +98,7 @@ def ask_email(name: str, saved_password: str | None) -> EmailSettings:
         except ValidationError as exc:
             print(f"  {explain(exc)}")
             continue
-        result = deliver(Email(settings), f"[{name}] Test", "This is a test. Real alarms arrive like this one.")
+        result = deliver(Email(settings), replace(TEST, subject=f"[{name}] Test", title="Test", app=name))
         print(f"  Test message: {result}")
         if result == SENT:
             return settings

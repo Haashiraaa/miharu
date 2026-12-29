@@ -55,6 +55,7 @@ include = ["miharu*"]
 
 [tool.setuptools.package-data]
 miharu = ["py.typed"]
+"miharu.notifiers" = ["logo.png"]
 "miharu.scripts.setup" = ["*.toml"]
 
 [tool.pytest.ini_options]

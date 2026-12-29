@@ -36,7 +36,7 @@ def main() -> int:
     print(text)
     if args.no_send:
         return int(failed)
-    results = tell(config, f"AI report, {day:%d %b %Y} (UTC)", text, first_only=True)
+    results = tell(config, analysis.message(day, text), first_only=True)
     logger.info(f"report sent: {describe(results)}")
     return 0 if arrived(results) and not failed else 1
 

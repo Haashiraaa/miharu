@@ -78,3 +78,18 @@ def test_a_report_that_failed_is_said_out_loud(
     Parrot.says = "All fine."
     assert main(["jobs", "report", "--day", "2026-12-24"]) == 0
     assert "[Shop] AI report, 24 Dec 2026 (UTC)" in capsys.readouterr().out
+
+
+def test_a_problem_in_the_form_asked_for_gets_its_own_block() -> None:
+    text = "One thing needs doing.\n\n1. Claims fail\nSince: 02:14 UTC, 9 times\nWhat to do: restart it\n\nWritten by AI."
+    lead, problem, end = analysis.message(DAY, text).blocks
+    assert lead.text == "One thing needs doing." and end.text == "Written by AI."
+    assert problem.items[0].title == "Claims fail"
+    assert problem.items[0].rows == (("Since", "02:14 UTC, 9 times"), ("What to do", "restart it"))
+
+
+def test_a_report_in_another_form_loses_nothing() -> None:
+    text = "Fine: mostly.\n1. x\n\n2) Slow\nit is slow\nSince: noon"
+    first, second = analysis.message(DAY, text).blocks
+    assert first.text == "Fine: mostly.\n1. x"
+    assert (second.items[0].title, second.items[0].text) == ("Slow", "it is slow\nSince: noon")

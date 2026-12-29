@@ -40,6 +40,51 @@ class Answer:
 
 
 # --------------------------------------------------------------------------------------
+# What is sent. `body` says all of it as plain text; the rest is for channels that can show more
+# --------------------------------------------------------------------------------------
+Tone = Literal["plain", "bad", "warn", "good"]
+
+
+@dataclass(frozen=True)
+class Stat:
+    value: str
+    label: str
+    note: str = ""
+    tone: Tone = "plain"
+
+
+@dataclass(frozen=True)
+class Item:
+    title: str
+    text: str = ""
+    rows: tuple[tuple[str, str], ...] = ()  # label, value
+    log: str = ""  # shown as a piece of a log
+    badge: str = ""
+    tone: Tone = "plain"
+
+
+@dataclass(frozen=True)
+class Block:
+    heading: str = ""
+    text: str = ""
+    stats: tuple[Stat, ...] = ()
+    rows: tuple[tuple[str, str], ...] = ()
+    items: tuple[Item, ...] = ()
+    tone: Tone = "plain"  # of the heading
+
+
+@dataclass(frozen=True)
+class Message:
+    subject: str
+    body: str
+    kind: str = ""  # such as "Alarm"
+    title: str = ""  # empty: the subject
+    tone: Tone = "plain"
+    blocks: tuple[Block, ...] = ()
+    app: str = ""  # filled in when it is sent
+
+
+# --------------------------------------------------------------------------------------
 # Checked text
 # --------------------------------------------------------------------------------------
 def _regex(value: str) -> str:
