@@ -25,6 +25,14 @@ name = "systemd"                      # every enabled service runs, and none kee
 confirm = 3                           # runs in a row before you are told, so a deploy is no alarm
 remind_hours = 6
 
+# ---------- new errors in the logs, read every minute by the same job ----------
+
+[watch]                               # take this block out to hear about them once a day only
+wait_minutes = 15                     # at least this long between two of these messages
+# warnings = true                     # new warnings too, not only errors
+# jump = 3                            # one hour with 3 times the errors of a usual day...
+# at_least = 20                       # ...and 20 or more is far more than usual
+
 # ---------- the daily summary: miharu jobs digest ----------
 
 [digest]

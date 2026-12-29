@@ -18,6 +18,7 @@ from miharu.files import load_json, save_json
 from miharu.logger import logger, report_error
 from miharu.schemas import AlarmConfig, Config, Problems, State
 from miharu.send import arrived, describe, tell
+from miharu.watch import LogWatch
 
 # ---------- looking ----------
 
@@ -42,6 +43,8 @@ def look(config: Config, state: State, now: datetime) -> Problems:
     checks = [Check.from_choice(choice) for choice in config.checks]
     if config.tests:
         checks.append(DailyTests(config.tests))
+    if config.watch:
+        checks.append(LogWatch(config.watch))
     for check in checks:
         problems |= run_check(check, list(config.services), state, now)
     return problems

@@ -10,6 +10,7 @@
   data/                    treat it as private
     digest/<day>/          one folder a day: the cleaned log and the summary
     alarm.json             what the alarm has seen and told you
+    watch.json             which errors are known, and what still has to be told
     tests/                 how the last daily tests went, and what they printed
     errors/                miharu's own errors
     systemd/               the timer files that setup timers wrote
@@ -33,7 +34,12 @@ pip install --upgrade miharu          # with the AI report: "miharu[claude]"
 miharu setup all                      # keeps your settings, tests them, updates the timers
 ```
 
-What is new is in the [changelog](../../CHANGELOG.md).
+What is new is in the [changelog](../../CHANGELOG.md). Your settings stay as they are, so something new may
+need a line in `miharu.toml`:
+
+| Since | To get | Add |
+|---|---|---|
+| 0.5 | [new errors within minutes](new-errors.md) | `[watch]` |
 
 ## Remove
 

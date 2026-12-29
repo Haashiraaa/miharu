@@ -24,11 +24,10 @@ from miharu.sections import Counts, Errors, Requests  # noqa: F401  (importing r
 from miharu.sections.base import Section
 from miharu.sources import Journald  # noqa: F401
 from miharu.sources.base import Source
-from miharu.text import Cleaner, level
+from miharu.text import Cleaner
 
 MAX_LOG_CHARS = 50_000_000  # one day's cleaned log; past it only the counting goes on
 MAX_KINDS = 1000  # different warnings and errors kept apart per day
-BAD = ("WARNING", "ERROR", "CRITICAL")
 STARTED = re.compile(r"^Started \S+\.service\b")
 CRASHED = re.compile(r"^\S+\.service: (?:Main process exited|Failed with result)")
 
@@ -71,10 +70,9 @@ class Day:
         self.out.write(row if self.written <= MAX_LOG_CHARS else "(cut: too long)\n")
 
     def note_issue(self, line: LogLine) -> None:
-        name = level(line.message)
-        if name not in BAD:
+        if (found := self.cleaner.issue(line)) is None:
             return
-        key = f"{line.service}: {self.cleaner.pattern(line.message)}"
+        name, key = found
         if key not in self.issues and len(self.issues) >= MAX_KINDS:
             key = f"{line.service}: (other)"
         at = f"{line.at:%H:%M}"
@@ -125,6 +123,12 @@ def prune(root: Path, today: date, keep_days: int) -> None:
             shutil.rmtree(folder)
 
 
+def saved_days(root: Path, before: date, keep_days: int) -> list[Summary | None]:
+    """The summaries still kept, the day before `before` first. None where nothing was saved."""
+    days = (before - timedelta(days=n) for n in range(1, keep_days + 1))
+    return [load_json(root / day.isoformat() / "summary.json") for day in days]
+
+
 def write_day(config: Config, root: Path, day: date, lines: Iterable[LogLine]) -> str:
     """Write the day's folder and return the message."""
     folder = root / day.isoformat()
@@ -137,11 +141,7 @@ def write_day(config: Config, root: Path, day: date, lines: Iterable[LogLine]) -
             counted.add(line)
     part.replace(folder / "log.txt")
     today = counted.summary(day)
-    earlier = [
-        load_json(root / (day - timedelta(days=n)).isoformat() / "summary.json")
-        for n in range(1, config.digest.keep_days + 1)
-    ]
-    message = render(today, earlier, sections, config.digest.shown)
+    message = render(today, saved_days(root, day, config.digest.keep_days), sections, config.digest.shown)
     save_json(folder / "summary.json", today)
     FileHandler().save_txt(message + "\n", folder / "summary.txt")
     return message

@@ -25,6 +25,9 @@ Most important kinds of error and warning:
 - **x9:** it happened 9 times. The same problem with other numbers counts as one kind, so `order=812`
   and `order=813` are both `order=N`.
 
+You don't have to wait for the morning to hear about a NEW error: see
+[New errors within minutes](new-errors.md).
+
 On the first day there is nothing to compare with, so the other days and NEW are missing.
 
 ## Add more to it

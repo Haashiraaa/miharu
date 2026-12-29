@@ -23,6 +23,9 @@ Use any address of your app that answers when all is well.
 To watch something of your own, such as orders that are waiting too long, write a
 [plug-in](../plug-ins.md).
 
+Errors in the logs of an app that keeps running are told too: see
+[New errors within minutes](new-errors.md).
+
 It also tells you when one of your [daily tests](daily-tests.md) fails.
 
 ## When it tells you
