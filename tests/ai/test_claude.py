@@ -139,3 +139,13 @@ def test_a_refusal_or_an_error_is_a_failure(api: Api) -> None:
 def test_a_long_answer_says_it_was_cut(api: Api) -> None:
     api.will("max_tokens", _text("half a"))
     assert _claude().write("", "q", TOOLS).text == "half a\n(cut: too long)"
+
+
+def test_a_small_job_gets_a_small_limit_and_still_a_look_up(api: Api) -> None:
+    api.will("tool_use", _call("disk"), tokens_in=5000)
+    api.will("end_turn", _text("The disk."))
+    claude = _claude(max_usd=5)
+    claude.spend_at_most(0.20)
+    claude.write("Be short.", "Why?", TOOLS)
+    assert [asked["tool_choice"]["type"] for asked in api.asked] == ["auto", "auto"]
+    assert api.asked[0]["max_tokens"] == c.SMALL_OUTPUT and claude.settings.max_usd == 0.20

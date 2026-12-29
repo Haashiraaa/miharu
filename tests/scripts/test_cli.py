@@ -100,9 +100,10 @@ def test_the_chosen_time_is_kept_when_they_are_written_again(server: Path) -> No
 def test_the_report_and_the_tests_get_a_timer_only_when_they_are_on(make_config: Make) -> None:
     folder, program = Path("/srv/x"), Path("/usr/bin/miharu")
     assert len(units(folder, program, "me", time(23, 50), make_config())) == 4
-    config = make_config(report={"ai": {"name": "claude"}}, tests={"commands": {"a": ["x"], "b": ["y"]}})
+    config = make_config(report={"ai": {"name": "claude"}}, explain={}, tests={"commands": {"a": ["x"], "b": ["y"]}})
     found = units(folder, program, "me", time(23, 50), config)
     assert "OnCalendar=*-*-* 00:10:00 UTC" in found["miharu-report.timer"]
+    assert "OnCalendar=minutely" in found["miharu-explain.timer"]
     assert "OnCalendar=*-*-* 22:50:00 UTC" in found["miharu-tests.timer"]
     assert "TimeoutStartSec=1860" in found["miharu-tests.service"]  # both, 15 minutes each
 

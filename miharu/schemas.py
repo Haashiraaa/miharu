@@ -7,9 +7,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr, model_validator
 
 Problems = dict[str, str]  # a stable key -> one plain sentence
 State = dict[str, Any]  # what is remembered between runs, saved as JSON
@@ -165,6 +165,19 @@ class ReportConfig(Strict):
     code_dir: Path | None = None  # a git folder the AI may read
 
 
+class ExplainConfig(Strict):
+    """The AI looks into a new problem straight away (explain.py). Uses what [report] says."""
+
+    max_usd: float = Field(default=0.20, gt=0)  # for one explanation
+    max_usd_a_day: float = Field(default=0.60, gt=0)  # for all of them, from 00:00 UTC
+
+    @model_validator(mode="after")
+    def _one_fits_in_a_day(self) -> Self:
+        if self.max_usd > self.max_usd_a_day:
+            raise ValueError("max_usd is for one explanation, so it can't be more than max_usd_a_day")
+        return self
+
+
 class ConnectorConfig(Strict):
     """Lets Claude read the cleaned logs when its owner asks (miharu/connector/)."""
 
@@ -191,7 +204,14 @@ class Config(Strict):
     digest: DigestConfig = DigestConfig()
     tests: DailyTestsConfig | None = None  # none unless this is filled in
     report: ReportConfig | None = None  # no AI unless this is filled in
+    explain: ExplainConfig | None = None  # none unless [explain] is there
     connector: ConnectorConfig | None = None  # no connector unless this is filled in
+
+    @model_validator(mode="after")
+    def _explain_needs_an_ai(self) -> Self:
+        if self.explain and not self.report:
+            raise ValueError("[explain] uses the AI of [report]: fill that in too")
+        return self
 
 
 # --------------------------------------------------------------------------------------
@@ -258,6 +278,10 @@ class ReadLog(Strict):
     start: str = Field(pattern=r"^\d\d:\d\d$")
     end: str = Field(pattern=r"^\d\d:\d\d$")
     service: str = ""
+
+
+class OneDay(Strict):
+    day: date
 
 
 class RunCommand(Strict):

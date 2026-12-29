@@ -68,6 +68,9 @@ goes in the `[report]` block, above `[report.commands]`:
 code_dir = "/srv/shop"                # a git folder; files that sound like secrets are left out
 ```
 
+To have the AI look into a problem the moment it happens, not only once a day, see
+[The cause, straight away](explain.md).
+
 ## How far to trust it
 
 - It can only read. It has no way to change your server or your app.

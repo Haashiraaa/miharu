@@ -14,6 +14,7 @@ from typing import Any
 from miharu.checks import Http, Systemd  # noqa: F401  (importing registers them)
 from miharu.checks.base import Check
 from miharu.daily_tests import DailyTests
+from miharu.explain import Waiting, ask
 from miharu.files import load_json, save_json
 from miharu.logger import logger, report_error
 from miharu.schemas import AlarmConfig, Block, Config, Item, Message, Problems, State
@@ -45,6 +46,8 @@ def look(config: Config, state: State, now: datetime) -> Problems:
         checks.append(DailyTests(config.tests))
     if config.watch:
         checks.append(LogWatch(config.watch))
+    if config.explain:
+        checks.append(Waiting())
     for check in checks:
         problems |= run_check(check, list(config.services), state, now)
     return problems
@@ -122,6 +125,7 @@ def run(config: Config, path: Path, now: datetime) -> bool:
         results = tell(config, message(state, due, over, now))
         logger.info(f"alarm sent: {describe(results)}")
         if told := arrived(results):
+            ask(config, {key: problems[key] for key in due if not state["problems"][key]["told_at"]}, now)
             mark_told(state, due, over, now)
     save_json(path, state)
     return told

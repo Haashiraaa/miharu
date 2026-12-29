@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from miharu.ai.base import use
-from miharu.lookup import MAX_ROWS, tools
+from miharu.lookup import MAX_ROWS, Days, tools
 from miharu.schemas import ReportConfig
 from miharu.text import Cleaner
 
@@ -44,7 +44,7 @@ def ask(tmp_path: Path) -> Ask:
             "commands": {"mail": ["echo", "from ada@example.com; $(id)"], "slow": ["sleep", "5"]},
         }
     )
-    found = tools(tmp_path / "digest", config, Cleaner())
+    found = tools(Days(tmp_path / "digest"), config, Cleaner())
     return lambda tool, /, **given: use(found, tool, given)
 
 

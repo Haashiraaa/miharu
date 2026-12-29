@@ -153,8 +153,7 @@ class Code:
         return shorten(islice(self.rows(given.file), given.line - 1, None), "the file ends before that")
 
 
-def tools(root: Path, config: ReportConfig, cleaner: Cleaner) -> list[Tool]:
-    days = Days(root)
+def tools(days: Days, config: ReportConfig, cleaner: Cleaner) -> list[Tool]:
     found = [make("search_log", SearchLog, days.search_log), make("read_log", ReadLog, days.read_log)]
     if config.commands:
         found.append(make("run_command", RunCommand, Commands(config.commands, cleaner).run_command))

@@ -14,8 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from starlette.testclient import TestClient
 
-from miharu import digest
-from miharu.connector import questions as q
+from miharu import digest, live
 from miharu.connector import server as s
 from miharu.connector import sign_in as si
 from miharu.connector.password import Password
@@ -315,12 +314,12 @@ def test_what_can_not_be_answered_is_said(
 ) -> None:
     token = sign_in(web, owner)[1]["access_token"]
     assert "has not come yet" in ask(web, token, "summary", day=str(TODAY + timedelta(days=1)))[1]
-    monkeypatch.setattr(q, "READ_S", -1)
+    monkeypatch.setattr(live, "READ_S", -1)
     assert "too many lines" in ask(web, token, "summary", day=str(TODAY))[1]
 
 
 def test_which_services_run(web: TestClient, owner: Owner, monkeypatch: pytest.MonkeyPatch) -> None:
     unit = {"Id": "shop-api.service", "ActiveState": "active", "SubState": "running", "NRestarts": "2"}
-    monkeypatch.setattr(q, "read_services", lambda _services: [unit])
+    monkeypatch.setattr(live, "read_services", lambda _services: [unit])
     _, found = ask(web, sign_in(web, owner)[1]["access_token"], "services")
     assert "shop-api.service: active (running)" in found and "restarts 2" in found
