@@ -4,6 +4,13 @@ All notable changes to miharu. Entries above the baseline are written automatica
 release-please from commit messages when a release pull request is merged (see
 [docs/releasing.md](docs/releasing.md)), so do not edit them by hand.
 
+## [0.8.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.7.0...miharu-v0.8.0) (2026-12-29)
+
+
+### Features
+
+* the AI explains an alarm straight away, with a limit for the day ([#15](https://github.com/Haashiraaa/miharu/issues/15)) ([a46377f](https://github.com/Haashiraaa/miharu/commit/a46377ff26058fc796272b1ff71a183c89469fb0))
+
 ## [0.7.0](https://github.com/Haashiraaa/miharu/compare/miharu-v0.6.0...miharu-v0.7.0) (2026-12-29)
 
 
