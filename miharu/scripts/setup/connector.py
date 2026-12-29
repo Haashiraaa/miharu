@@ -31,6 +31,7 @@ from miharu.scripts.setup._answers import ask
 from miharu.scripts.setup.timers import plain
 
 NAME = "miharu-connector.service"
+USER = 'u miharu-connector - "miharu connector"'  # in the words of systemd-sysusers
 SERVICE = """\
 [Unit]
 Description=miharu connector: lets Claude read the cleaned logs
@@ -42,7 +43,8 @@ Environment=MIHARU_CONFIG={config} MIHARU_DATA_DIR={data}
 Restart=always
 RestartSec=10
 
-# a user that exists only while this runs, and may read the journal
+# a user of its own that may read the journal. systemd takes the one that the set-up made: the system's
+# message bus hangs up on a user that exists only while this runs, so `systemctl show` would fail
 DynamicUser=yes
 User=miharu-connector
 SupplementaryGroups=systemd-journal {group}
@@ -142,10 +144,13 @@ def write() -> Path:
 
 
 def commands(unit: Path) -> list[list[str]]:
+    """It is stopped before its user is made: while it runs without one, systemd says the user is there."""
     return [
         ["sudo", "cp", str(unit), "/etc/systemd/system/"],
         ["sudo", "systemctl", "daemon-reload"],
         ["sudo", "systemctl", "enable", NAME],
+        ["sudo", "systemctl", "stop", NAME],
+        ["sudo", "systemd-sysusers", "--inline", USER],
         ["sudo", "systemctl", "restart", NAME],
     ]
 

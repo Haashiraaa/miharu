@@ -64,6 +64,8 @@ def test_installing(toml: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path)
     assert (tmp_path / "log").read_text().splitlines()[1:] == [
         "systemctl daemon-reload",
         "systemctl enable miharu-connector.service",
+        "systemctl stop miharu-connector.service",  # or its user is not made
+        'systemd-sysusers --inline u miharu-connector - "miharu connector"',
         "systemctl restart miharu-connector.service",
     ]
 
