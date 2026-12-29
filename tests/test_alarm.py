@@ -99,3 +99,10 @@ def test_a_damaged_state_file_does_not_stop_it(
     (tmp_path / "alarm.json").write_text("{half")
     runs(*[DOWN] * 3)
     assert len(outbox.messages) == 1
+
+
+def test_a_number_that_is_not_normal_has_not_stopped_working() -> None:
+    assert alarm.subject(["normal/unusual:CPU"], []) == "Something is not normal"
+    assert alarm.subject(["normal/unusual:CPU", "systemd/down:a"], []) == "Something has stopped working"
+    assert alarm.subject([], ["normal/unusual:CPU"]) == "Back to normal"
+    assert alarm.subject([], ["systemd/down:a"]) == "Working again"

@@ -20,6 +20,8 @@ settings = { url = "http://127.0.0.1:8000/health" }
 
 Use any address of your app that answers when all is well.
 
+To hear about a disk that fills up, or a server that is slower than usual, see [What is normal](normal.md).
+
 To watch something of your own, such as orders that are waiting too long, write a
 [plug-in](../plug-ins.md).
 

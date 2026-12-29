@@ -15,8 +15,9 @@ from miharu.checks import Http, Systemd  # noqa: F401  (importing registers them
 from miharu.checks.base import Check
 from miharu.daily_tests import DailyTests
 from miharu.explain import Waiting, ask
-from miharu.files import load_json, save_json
+from miharu.files import data_dir, load_json, save_json
 from miharu.logger import logger, report_error
+from miharu.normal import Normal, meters
 from miharu.schemas import AlarmConfig, Block, Config, Item, Message, Problems, State
 from miharu.send import arrived, describe, tell
 from miharu.watch import LogWatch
@@ -46,6 +47,8 @@ def look(config: Config, state: State, now: datetime) -> Problems:
         checks.append(DailyTests(config.tests))
     if config.watch:
         checks.append(LogWatch(config.watch))
+    if config.normal:
+        checks.append(Normal(config.normal, meters(config), data_dir() / "normal.json", config.digest.keep_days))
     if config.explain:
         checks.append(Waiting())
     for check in checks:
@@ -77,6 +80,14 @@ def update(state: State, problems: Problems, rules: AlarmConfig, now: datetime) 
     return [key for key in problems if is_due(known[key], rules, now)], over
 
 
+def subject(due: list[str], over: list[str]) -> str:
+    """Nothing has stopped when only a number is far from usual."""
+    only_numbers = all(key.startswith(f"{Normal.name}/") for key in due or over)
+    if due:
+        return "Something is not normal" if only_numbers else "Something has stopped working"
+    return "Back to normal" if only_numbers else "Working again"
+
+
 def message(state: State, due: list[str], over: list[str], now: datetime) -> Message:
     """One message covering everything there is to say."""
     known = state["problems"]
@@ -86,15 +97,15 @@ def message(state: State, due: list[str], over: list[str], now: datetime) -> Mes
 
     lines = [f"- {known[key]['text']} (for {minutes(key)} min)" for key in due]
     if over:
-        lines += ([""] if due else []) + ["Working again:"]
+        lines += ([""] if due else []) + [f"{subject([], over)}:"]
         lines += [f"- {known[key]['text']}" for key in over]
     bad = tuple(Item(known[key]["text"], f"For {minutes(key)} min", tone="bad") for key in due)
     good = tuple(Item(known[key]["text"], f"Over now. It lasted {minutes(key)} min", tone="good") for key in over)
     blocks = [Block(items=bad)] if due else []
     if over:
-        blocks.append(Block("Working again" if due else "This was wrong, and is over now", items=good, tone="good"))
+        blocks.append(Block(subject([], over) if due else "This was wrong, and is over now", items=good, tone="good"))
     return Message(
-        "Something has stopped working" if due else "Working again",
+        subject(due, over),
         "\n".join(lines),
         kind="Alarm" if due else "All clear",
         tone="bad" if due else "good",

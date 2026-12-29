@@ -30,6 +30,7 @@ miharu/
   sections/      requests.py, errors.py, counts.py   notifiers/  email.py, console.py
   alarm.py       runs the checks, decides what to say and when
   watch.py       reads the new log lines, tells about new errors and jumps
+  normal.py      learns what is usual for the numbers of meters/ (disk, memory, cpu, http, command)
   heartbeat.py   the sign of life to a service outside
   daily_tests.py runs your own tests, and the check that tells about them
   digest.py      one day: cleans, counts, saves       report.py  the summary as text

@@ -26,7 +26,8 @@ The same by hand. After each step you can see that it works before you go on.
 | [2. Email](2-email.md) | a test message in your inbox |
 | [3. Timers](3-timers.md) | miharu runs by itself: the alarm every minute, the summary every morning |
 
-You also hear about [new errors within minutes](new-errors.md), without doing anything for it.
+You also hear about [new errors within minutes](new-errors.md) and about
+[numbers that are not normal](normal.md), without doing anything for it.
 
 Then, if you want them: a [sign of life](server-down.md) for when the whole server is off, your own
 [daily tests](daily-tests.md), the [AI report](ai-report.md), the
@@ -48,6 +49,7 @@ Then, if you want them: a [sign of life](server-down.md) for when the whole serv
 your apps ──> systemd (are they running?) ──> alarm, every minute ────────> email
          │                                        ├─> the likely cause, by AI (optional) ─> email
          │                                        └─> sign of life (optional) ─> a service outside
+your server ──> disk, memory, CPU ────> what is normal, every minute ─> email
          ├──> journal (what they log) ──────> new errors, every minute ───> email
          └──> journal ──────────────────────> summary, every morning ─────> email
                                                   │
@@ -64,6 +66,7 @@ your apps ──> systemd (are they running?) ──> alarm, every minute ──
 
 - [The alarm](alarm.md)
 - [New errors within minutes](new-errors.md)
+- [What is normal](normal.md)
 - [When the whole server is off](server-down.md)
 - [Daily tests](daily-tests.md)
 - [The daily summary](daily-summary.md)
