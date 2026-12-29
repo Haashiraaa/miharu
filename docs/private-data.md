@@ -38,6 +38,8 @@ Better still, don't let your app print it.
   private.
 - **Sent to you**, in the emails you set up. They can hold pieces of cleaned log lines.
 - **Sent to the AI's provider**, only if you turn on the [AI report](deployment/ai-report.md).
+- **Sent to Claude when you ask it about your logs**, only if you set up the
+  [connector](deployment/connect-claude.md). The rules of your own Claude account count then.
 - **A visit to one web address every minute**, only if you set up a [sign of life](deployment/server-down.md).
   Nothing from your logs goes with it.
 

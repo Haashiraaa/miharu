@@ -9,7 +9,7 @@ from typing import Any
 from miharu.checks.base import Check
 from miharu.schemas import Problems, State, SystemdSettings
 
-PROPERTIES = "Id,ActiveState,SubState,UnitFileState,Type,NRestarts"
+PROPERTIES = "Id,ActiveState,SubState,UnitFileState,Type,NRestarts,ActiveEnterTimestamp"
 Unit = dict[str, str]
 
 

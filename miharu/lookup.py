@@ -56,8 +56,8 @@ class Days:
     def __init__(self, root: Path) -> None:
         self.root = root
 
-    def rows(self, day: date, service: str) -> Iterator[str]:
-        """Rows look like "09:14:33 shop-api [ERROR] ..."."""
+    def rows(self, day: date, service: str, start: str = "00:00") -> Iterator[str]:
+        """Rows look like "09:14:33 shop-api [ERROR] ...". What is before `start` may be left out."""
         path = self.root / day.isoformat() / "log.txt"
         if not path.is_file():
             raise ValueError(f"no log is saved for {day}")
@@ -76,7 +76,7 @@ class Days:
     def read_log(self, given: ReadLog) -> str:
         """Read one day's log between two times (HH:MM, UTC, both included). Use it to see what
         happened just before a problem. Leave service empty for all services."""
-        rows = (r for r in self.rows(given.day, given.service) if given.start <= r[:5] <= given.end)
+        rows = (r for r in self.rows(given.day, given.service, given.start) if given.start <= r[:5] <= given.end)
         return shorten(rows, "nothing was logged then")
 
 

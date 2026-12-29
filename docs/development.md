@@ -35,6 +35,8 @@ miharu/
   digest.py      one day: cleans, counts, saves       report.py  the summary as text
   ai/            claude.py
   analysis.py    the AI report            lookup.py   what the AI may look at
+  connector/     server.py puts it together, sign_in.py (OAuth), questions.py what Claude may ask,
+                 page.py, password.py, store.py
   text.py        takes private data out, finds the level and the kind of a line
   notifiers/layout.py  how an email looks
   send.py        one message through the notifiers    files.py   the data folder

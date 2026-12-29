@@ -165,6 +165,15 @@ class ReportConfig(Strict):
     code_dir: Path | None = None  # a git folder the AI may read
 
 
+class ConnectorConfig(Strict):
+    """Lets Claude read the cleaned logs when its owner asks (miharu/connector/)."""
+
+    # where the internet finds it; plain http only for trying it out on one computer
+    url: str = Field(pattern=r"^(https://[\w.-]+(:\d+)?|http://(localhost|127\.0\.0\.1):\d+)$")
+    port: int = Field(default=8790, ge=1024, le=65535)  # on this server only, behind your web server
+    redirects: list[str] = []  # sign-in return addresses of other AI apps than Claude
+
+
 class Config(Strict):
     """miharu.toml. See miharu/scripts/setup/example.toml for what each setting does."""
 
@@ -182,6 +191,7 @@ class Config(Strict):
     digest: DigestConfig = DigestConfig()
     tests: DailyTestsConfig | None = None  # none unless this is filled in
     report: ReportConfig | None = None  # no AI unless this is filled in
+    connector: ConnectorConfig | None = None  # no connector unless this is filled in
 
 
 # --------------------------------------------------------------------------------------

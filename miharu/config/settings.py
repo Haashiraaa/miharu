@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     # opened after every good run of the alarm, so that silence means trouble (heartbeat.py). Not in
     # miharu.toml, where a secret that is not set yet would stop every job
     heartbeat_url: SecretStr = SecretStr("")
+    # set by systemd for the connector, whose user can write nowhere else
+    state_dir: Path | None = Field(default=None, validation_alias="STATE_DIRECTORY")
 
 
 @lru_cache
