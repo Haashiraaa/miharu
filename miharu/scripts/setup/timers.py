@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import grp
 import re
 import shlex
 import subprocess
@@ -35,7 +36,7 @@ Description=miharu {job}
 [Service]
 Type=oneshot
 User={user}
-SupplementaryGroups=systemd-journal
+SupplementaryGroups={groups}
 WorkingDirectory={folder}
 ExecStart={program} jobs {job}
 TimeoutStartSec={limit}
@@ -65,6 +66,15 @@ def plain(path: Path) -> Path:
     return path
 
 
+def has_group(name: str) -> bool:
+    """A unit that names a group which isn't there does not start at all."""
+    try:
+        grp.getgrnam(name)
+    except KeyError:
+        return False
+    return True
+
+
 def daily(at: time, minutes_later: int = 0) -> str:
     minutes = (at.hour * 60 + at.minute + minutes_later) % (24 * 60)
     return f"*-*-* {minutes // 60:02}:{minutes % 60:02}:00 UTC"
@@ -79,10 +89,11 @@ def units(folder: Path, program: Path, user: str, at: time, config: Config) -> d
         jobs.append(("explain", "minutely", 900, "false"))
     if config.report:
         jobs.append(("report", daily(at, REPORT_LATER), 1800, "true"))
+    groups = " ".join(["systemd-journal", *(["docker"] if config.containers and has_group("docker") else [])])
     found: dict[str, str] = {}
     for job, when, limit, catch_up in jobs:
         found[f"miharu-{job}.service"] = SERVICE.format(
-            job=job, user=user, folder=plain(folder), program=plain(program), limit=limit
+            job=job, user=user, groups=groups, folder=plain(folder), program=plain(program), limit=limit
         )
         found[f"miharu-{job}.timer"] = TIMER.format(job=job, when=when, catch_up=catch_up)
     return found

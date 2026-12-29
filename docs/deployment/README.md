@@ -39,14 +39,15 @@ Then, if you want them: [which release a problem came after](releases.md), a [si
 - A Linux server that uses **systemd**. Ubuntu, Debian and Fedora do. If `systemctl --version` prints
   a version, yours does too.
 - **Python 3.11 or newer**: `python3 --version`.
-- Your app running as a **systemd service**. That is what miharu watches, and where it finds the logs.
+- Your app running as a **systemd service** or in **Docker containers**. For containers, read
+  [Docker](docker.md) first.
 - An ordinary user who can use `sudo`. Don't run miharu as root.
 - An email account that can send mail. A Gmail account is fine.
 
 ## How it fits together
 
 ```
-your apps ──> systemd (are they running?) ──> alarm, every minute ────────> email
+your apps ──> systemd or Docker (do they run?) > alarm, every minute ────────> email
          │                                        ├─> the likely cause, by AI (optional) ─> email
          │                                        └─> sign of life (optional) ─> a service outside
 your server ──> disk, memory, CPU ────> what is normal, every minute ─> email
@@ -64,6 +65,7 @@ your server ──> disk, memory, CPU ────> what is normal, every minute
 
 ## Read more about one part
 
+- [Docker](docker.md)
 - [The alarm](alarm.md)
 - [New errors within minutes](new-errors.md)
 - [What is normal](normal.md)

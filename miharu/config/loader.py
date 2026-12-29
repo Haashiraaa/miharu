@@ -75,7 +75,7 @@ def load_config(path: Path | None = None) -> Config:
     return config
 
 
-READING = ("name", "services", "source", "digest", "clean", "alike", "connector")
+READING = ("name", "services", "containers", "source", "digest", "clean", "alike", "connector")
 
 
 def load_reading_config() -> Config:

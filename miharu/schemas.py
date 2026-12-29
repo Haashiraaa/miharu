@@ -116,8 +116,15 @@ def _service(value: str) -> str:
     return value if value.endswith(".service") else f"{value}.service"
 
 
+def _container(value: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9_*?][\w.*?-]*", value):
+        raise ValueError("a container name may only hold letters, digits and _ . * ? -")
+    return value
+
+
 Regex = Annotated[str, AfterValidator(_regex)]
 Service = Annotated[str, AfterValidator(_service)]
+Container = Annotated[str, AfterValidator(_container)]
 Command = Annotated[list[str], Field(min_length=1)]  # a program and its arguments, no shell
 
 
@@ -219,7 +226,8 @@ class Config(Strict):
     """miharu.toml. See miharu/scripts/setup/example.toml for what each setting does."""
 
     name: str
-    services: list[Service] = Field(min_length=1)
+    services: list[Service] = []  # of systemd
+    containers: list[Container] = []  # of Docker
     plugins: list[str] = []
     source: PluginChoice = PluginChoice(name="journald")
     checks: list[PluginChoice] = [PluginChoice(name="systemd")]
@@ -237,6 +245,12 @@ class Config(Strict):
     report: ReportConfig | None = None  # no AI unless this is filled in
     explain: ExplainConfig | None = None  # none unless [explain] is there
     connector: ConnectorConfig | None = None  # no connector unless this is filled in
+
+    @model_validator(mode="after")
+    def _watches_something(self) -> Self:
+        if not self.services and not self.containers:
+            raise ValueError("say what to watch: fill in services, containers or both")
+        return self
 
     @model_validator(mode="after")
     def _explain_needs_an_ai(self) -> Self:

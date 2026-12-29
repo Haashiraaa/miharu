@@ -19,7 +19,7 @@ dependencies = [
     "haashi>=1.8,<2",             # logger, error log, atomic file writes
 ]
 authors = [{ name = "Haashiraaa" }]
-keywords = ["logs", "monitoring", "systemd", "journald", "alerts"]
+keywords = ["logs", "monitoring", "systemd", "journald", "docker", "alerts"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",

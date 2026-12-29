@@ -46,6 +46,23 @@ def rises(history: list[list[Any]]) -> int:
     return sum(max(0, b[1] - a[1]) for a, b in zip(history, history[1:], strict=False))
 
 
+def crash_loops(counts: dict[str, int], state: State, rules: SystemdSettings, now: datetime) -> Problems:
+    """What is restarted again and again, from how often each was restarted so far."""
+    window = timedelta(minutes=rules.loop_minutes)
+    known: dict[str, list[list[Any]]] = state.get("restarts", {})
+    fresh: dict[str, list[list[Any]]] = {}
+    problems: Problems = {}
+    for name, count in counts.items():
+        kept = [r for r in known.get(name, []) if now - datetime.fromisoformat(r[0]) <= window]
+        fresh[name] = [*kept, [now.isoformat(), count]]
+        if (found := rises(fresh[name])) >= rules.loop_restarts:
+            problems[f"loop:{name}"] = (
+                f"{name} keeps crashing: {found} restarts in the last {rules.loop_minutes} minutes."
+            )
+    state["restarts"] = fresh
+    return problems
+
+
 class Systemd(Check):
     """A crash loop can look "active" at every look, so the restart counter is remembered."""
 
@@ -57,23 +74,5 @@ class Systemd(Check):
         units = watched(read_services(services))
         if not units:
             return {"none": f"No enabled service matches {', '.join(services)}."}
-        return {**stopped(units), **self.loops(units, state, now)}
-
-    def loops(self, units: list[Unit], state: State, now: datetime) -> Problems:
-        minutes = self.settings.loop_minutes
-        known: dict[str, list[list[Any]]] = state.get("restarts", {})
-        fresh: dict[str, list[list[Any]]] = {}
-        problems: Problems = {}
-        for unit in units:
-            name = unit["Id"]
-            kept = [r for r in known.get(name, []) if self.recent(r[0], now)]
-            fresh[name] = [*kept, [now.isoformat(), int(unit.get("NRestarts") or 0)]]
-            if (count := rises(fresh[name])) >= self.settings.loop_restarts:
-                problems[f"loop:{name}"] = (
-                    f"{name} keeps crashing: {count} restarts in the last {minutes} minutes."
-                )
-        state["restarts"] = fresh
-        return problems
-
-    def recent(self, at: str, now: datetime) -> bool:
-        return now - datetime.fromisoformat(at) <= timedelta(minutes=self.settings.loop_minutes)
+        counts = {unit["Id"]: int(unit.get("NRestarts") or 0) for unit in units}
+        return {**stopped(units), **crash_loops(counts, state, self.settings, now)}

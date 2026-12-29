@@ -24,7 +24,7 @@ from miharu.schemas import Config, LogLine, Message, Summary
 from miharu.sections import Counts, Errors, Requests  # noqa: F401  (importing registers them)
 from miharu.sections.base import Section
 from miharu.sources import Journald  # noqa: F401
-from miharu.sources.base import Source
+from miharu.sources.all import AllLogs
 from miharu.text import Cleaner
 
 MAX_LOG_CHARS = 50_000_000  # one day's cleaned log; past it only the counting goes on
@@ -151,5 +151,4 @@ def write_day(config: Config, root: Path, day: date, lines: Iterable[LogLine]) -
 
 
 def run(config: Config, root: Path, day: date) -> Message:
-    source = Source.from_choice(config.source)
-    return write_day(config, root, day, source.read(day, list(config.services)))
+    return write_day(config, root, day, AllLogs(config).read(day))

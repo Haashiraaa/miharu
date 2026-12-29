@@ -23,7 +23,8 @@ from miharu.scripts.setup import timers
 def make_settings(path: Path) -> None:
     """Asks everything first and saves last, so that stopping halfway leaves nothing behind."""
     name = answers.ask("What is your app called")
-    services = answers.ask_services(name)
+    watched = answers.ask_containers(name)
+    services = answers.ask_services(name, may_be_none=bool(watched))
     print("\nWhere should messages go? Gmail and most others need an app password:")
     print("https://support.google.com/accounts/answer/185833")
     env = path.parent / ".env"
@@ -35,7 +36,7 @@ def make_settings(path: Path) -> None:
     if password != saved:
         answers.save_secret(env, answers.PASSWORD, password)
     with path.open("x", encoding="utf-8") as out:
-        out.write(answers.settings_file(name, services, email))
+        out.write(answers.settings_file(name, services, watched, email))
     print(f"Saved {path}. Every other setting is explained in it.")
 
 

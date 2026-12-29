@@ -24,6 +24,8 @@ cd ~/miharu && . .venv/bin/activate
 
 ## Find the names of your services
 
+Does your app run in Docker? Then see [Docker](docker.md#say-what-to-watch) for this step and the next.
+
 ```bash
 systemctl list-unit-files --type=service --state=enabled
 ```

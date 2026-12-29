@@ -8,8 +8,9 @@ Every minute, miharu looks at your apps. When something is wrong, it tells you.
 |---|---|
 | `systemd` | an enabled service is not running, or was restarted 3 times or more in 15 minutes |
 | `http` | an address does not answer in 5 seconds, or answers with an error |
+| `docker` | a container is not running, is unhealthy, or was restarted 3 times or more in 15 minutes |
 
-`systemd` is on from the start. `http` is worth adding, because an app can be running and still not
+`systemd` is on from the start, and `docker` as soon as you name [containers](docker.md). `http` is worth adding, because an app can be running and still not
 answer. In `miharu.toml`:
 
 ```toml

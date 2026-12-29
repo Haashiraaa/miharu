@@ -21,6 +21,20 @@ there, the alarm included.
 
 **`No enabled service matches ...`**: see [Step 1](1-install.md#check-that-it-works).
 
+## Docker
+
+**`docker could not be asked: may this user use docker?`**: see [Docker](docker.md#let-miharu-ask-docker). Log
+out and in again after you added your user to the group.
+
+**`No container matches ...`**: compare the name with `docker ps -a`. Compose puts the project in front and a
+number behind, such as `shop-api-1`, so `shop-*` is the safe way to write it.
+
+**A container that you stopped yourself is told as a problem**: its restart policy says that it stays up.
+Remove it with `docker rm`, or pause the alarm.
+
+**Lines of yesterday are missing in the summary**: the container was made again since. See
+[Docker loses logs](docker.md#docker-loses-logs).
+
 ## Email
 
 **`email: failed: the mail server did not take it (...)`**. What is in the brackets says why:

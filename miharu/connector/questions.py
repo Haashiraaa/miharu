@@ -22,13 +22,21 @@ class Questions:
     """Each public method is a tool. Its docstring is what Claude is told about it."""
 
     def __init__(self, config: Config, root: Path) -> None:
-        self.config = config
-        self.logs = Logs(config, root)
+        # asking Docker takes the rights of root, and this program is open to the internet
+        self.blind = bool(config.containers)
+        self.config = config.model_copy(update={"containers": []})
+        self.logs = Logs(self.config, root)
+
+    def told(self, found: str, day: date | None = None) -> str:
+        """The answer, with what it can't hold said aloud: an empty log must not look like peace."""
+        if not self.blind or (day and self.logs.is_saved(day)):
+            return found
+        return f"{found}\n(Docker containers are not in this: the connector sees them only in the days that are saved)"
 
     def services(self) -> str:
         """Which of the app's services run right now, since when, and how often systemd had to
         restart them. Start here when something seems to be down."""
-        return services_text(self.config)
+        return self.told(services_text(self.config))
 
     def days(self) -> str:
         """The days that can be read, each with its number of errors and warnings. Use it to see
@@ -44,17 +52,17 @@ class Questions:
     def summary(self, day: OnDay) -> str:
         """The kinds of error and warning of one day, how often each came, and between which times
         (UTC). For today it is the day so far. N stands for any number."""
-        return summary_text(day, self.logs.summary(day))
+        return self.told(summary_text(day, self.logs.summary(day)), day)
 
     def search_log(self, day: OnDay, text: str, service: OfService = "") -> str:
         """Find the lines of one day's log that hold every one of the given words, in any order and
         case. At most 200 lines, the earliest first."""
-        return self.logs.search_log(SearchLog(day=day, text=text, service=service))
+        return self.told(self.logs.search_log(SearchLog(day=day, text=text, service=service)), day)
 
     def read_log(self, day: OnDay, start: Clock, end: Clock, service: OfService = "") -> str:
         """Read one day's log between two times, both included. Use it to see what happened just
         before a problem. At most 200 lines: ask for a few minutes at a time."""
-        return self.logs.read_log(ReadLog(day=day, start=start, end=end, service=service))
+        return self.told(self.logs.read_log(ReadLog(day=day, start=start, end=end, service=service)), day)
 
 
 def without_links(answer: str) -> str:

@@ -4,11 +4,11 @@ Every part of miharu that you may want to swap is a plug-in, picked by name in `
 
 | Kind | What it does | Built in |
 |---|---|---|
-| check | something the alarm looks at | `systemd`, `http` |
+| check | something the alarm looks at | `systemd`, `docker`, `http` |
 | meter | a number whose [normal range](deployment/normal.md) is learned | `disk`, `memory`, `cpu`, `http`, `command` |
 | section | extra lines in the daily summary | `requests`, `errors`, `counts` |
 | notifier | a way to send messages | `email`, `console` |
-| source | where the logs are read from | `journald` |
+| source | where the logs are read from | `journald`, `docker` |
 | ai | who writes the AI report | `claude` |
 
 ## Write your own

@@ -5,6 +5,7 @@
 
 name = "My app"                       # starts every message
 services = ["myapp-*"]                # systemd services; * matches anything
+# containers = ["myapp-*"]            # Docker containers, beside the services or in their place
 
 # Your own plug-ins: Python modules to import, for example my_checks.py beside this file
 # plugins = ["my_checks"]

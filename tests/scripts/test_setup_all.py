@@ -32,7 +32,7 @@ def server(own_folder: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     (units / "ssh.service").symlink_to("/dev/null")
     # knows shop-api and nothing else
     systemctl = f'case "$*" in *shop*) printf \'{UNIT.format(name="shop-api")}\';; esac'
-    for name, script in (("systemctl", systemctl), ("sudo", f'echo "$@" >> {own_folder}/sudo.log')):
+    for name, script in (("docker", "exit 1"), ("systemctl", systemctl), ("sudo", f'echo "$@" >> {own_folder}/sudo.log')):
         (programs / name).write_text(f"#!/bin/sh\n{script}\n")
         (programs / name).chmod(stat.S_IRWXU)
     monkeypatch.setenv("PATH", f"{programs}:/usr/bin:/bin")
