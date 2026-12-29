@@ -52,6 +52,7 @@ need a line in `miharu.toml`:
 | 0.9 | [what is normal, and when a disk will be full](normal.md) | `[normal]` |
 | 0.10 | [which release a problem came after](releases.md) | `[releases]` |
 | 0.11 | [Docker containers](docker.md) watched | `containers`, then `miharu setup timers --install` |
+| 0.11.1 | an answer when Claude asks which services run: it failed before | `miharu setup connector --install` once more |
 
 ## Remove
 
@@ -63,5 +64,5 @@ sudo systemctl daemon-reload
 
 With the daily tests, the AI report or the explanations on, disable `miharu-tests.timer`,
 `miharu-report.timer` or `miharu-explain.timer` too. With the connector, see
-[how to turn it off](connect-claude.md#later) and delete `/var/lib/private/miharu-connector`. After that you can delete `~/miharu`, which
-also deletes the saved logs.
+[how to turn it off](connect-claude.md#later), delete `/var/lib/private/miharu-connector` and
+run `sudo userdel miharu-connector`. After that you can delete `~/miharu`, which also deletes the saved logs.
