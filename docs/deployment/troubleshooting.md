@@ -42,6 +42,15 @@ there, the alarm included.
 **The service says your server is down, and it isn't**: look at `systemctl list-timers 'miharu-*'` and at
 the second command on top of this page. miharu is not running, or its alarm emails don't get out.
 
+## New errors
+
+**`The new log lines can't be read`**: the reason is in what the timers' last runs said, the second command
+on top of this page. Most often miharu's user may not read the journal: `miharu setup timers --install`
+gives the timers that right.
+
+**An error was in the log and no email came**: its kind was known already, the line does not say that it
+is an error, or `[watch]` is not in `miharu.toml`. See [New errors within minutes](new-errors.md).
+
 ## The summary
 
 **`No log lines at all`**: when you ran it by hand, your user may not be allowed to read the logs. See

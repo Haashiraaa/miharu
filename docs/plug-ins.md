@@ -7,7 +7,7 @@ Every part of miharu that you may want to swap is a plug-in, picked by name in `
 | check | something the alarm looks at | `systemd`, `http` |
 | section | extra lines in the daily summary | `requests`, `errors`, `counts` |
 | notifier | a way to send messages | `email`, `console` |
-| source | where a day of logs is read from | `journald` |
+| source | where the logs are read from | `journald` |
 | ai | who writes the AI report | `claude` |
 
 ## Write your own
@@ -52,7 +52,7 @@ Each kind has a `base.py` that says what to write:
 | check | `run()` | [checks/base.py](../miharu/checks/base.py), [http.py](../miharu/checks/http.py) |
 | section | `data()` and `render()`, and `see()` to read log lines | [sections/base.py](../miharu/sections/base.py), [requests.py](../miharu/sections/requests.py) |
 | notifier | `send()` | [notifiers/base.py](../miharu/notifiers/base.py), [email.py](../miharu/notifiers/email.py) |
-| source | `read()` | [sources/base.py](../miharu/sources/base.py), [journald.py](../miharu/sources/journald.py) |
+| source | `read()`, and `since()` if it can start in the middle of a day | [sources/base.py](../miharu/sources/base.py), [journald.py](../miharu/sources/journald.py) |
 | ai | `write()` | [ai/base.py](../miharu/ai/base.py), [claude.py](../miharu/ai/claude.py) |
 
 ## Good to know

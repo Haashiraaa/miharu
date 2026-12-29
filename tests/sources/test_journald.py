@@ -70,3 +70,12 @@ def test_a_failure_is_not_an_empty_day(own_folder: Path, monkeypatch: pytest.Mon
     monkeypatch.setenv("PATH", "/nowhere")
     with pytest.raises(SourceError, match="could not be started"):
         list(Journald().read(DAY, ["shop-*.service"]))
+
+
+def test_reading_on_from_a_moment(own_folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    entry = _entry(_SYSTEMD_UNIT="shop-api.service", MESSAGE="hi")
+    _fake_journalctl(own_folder, monkeypatch, f"echo \"$@\" > asked\necho '{entry}'")
+    before = AT.replace(hour=8, microsecond=5)
+    assert [line.message for line in Journald().since(before, AT, ["shop-*.service"])] == ["hi"]
+    assert f"--since @{int(before.timestamp())}" in Path("asked").read_text()
+    assert list(Journald().since(AT, AT, ["shop-*.service"])) == []  # seen the last time

@@ -31,11 +31,23 @@ def parse_entry(raw: str) -> LogLine | None:
     return LogLine(at, unit, message)
 
 
-def command(day: date, services: list[str]) -> list[str]:
+def command(services: list[str], *when: str) -> list[str]:
     cmd = ["journalctl", "-o", "json", "--no-pager", "--quiet"]
-    cmd += [f"--unit={service}" for service in services]
-    until = day + timedelta(days=1)
-    return [*cmd, "--since", f"{day} 00:00:00 UTC", "--until", f"{until} 00:00:00 UTC"]
+    return [*cmd, *(f"--unit={service}" for service in services), *when]
+
+
+def lines(cmd: list[str]) -> Iterator[LogLine]:
+    try:
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, errors="replace")
+    except OSError as exc:
+        raise SourceError(f"journalctl could not be started: {exc.strerror}") from exc
+    with proc:
+        assert proc.stdout is not None
+        for raw in proc.stdout:
+            if (line := parse_entry(raw)) is not None:
+                yield line
+    if proc.returncode:
+        raise SourceError(f"journalctl failed (exit code {proc.returncode})")
 
 
 class Journald(Source):
@@ -44,16 +56,11 @@ class Journald(Source):
     name = "journald"
 
     def read(self, day: date, services: list[str]) -> Iterator[LogLine]:
-        try:
-            proc = subprocess.Popen(
-                command(day, services), stdout=subprocess.PIPE, text=True, errors="replace"
-            )
-        except OSError as exc:
-            raise SourceError(f"journalctl could not be started: {exc.strerror}") from exc
-        with proc:
-            assert proc.stdout is not None
-            for raw in proc.stdout:
-                if (line := parse_entry(raw)) is not None:
-                    yield line
-        if proc.returncode:
-            raise SourceError(f"journalctl failed (exit code {proc.returncode})")
+        until = day + timedelta(days=1)
+        when = ("--since", f"{day} 00:00:00 UTC", "--until", f"{until} 00:00:00 UTC")
+        yield from lines(command(services, *when))
+
+    def since(self, at: datetime, now: datetime, services: list[str]) -> Iterator[LogLine]:
+        # journalctl is asked for whole seconds, so the start of that second comes once more
+        found = lines(command(services, "--since", f"@{int(at.timestamp())}"))
+        yield from (line for line in found if line.at > at)

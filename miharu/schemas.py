@@ -92,6 +92,15 @@ class AlarmConfig(Strict):
     remind_hours: float = Field(default=6, gt=0)
 
 
+class WatchConfig(Strict):
+    """New errors, and far more of them than usual, told within minutes (watch.py)."""
+
+    warnings: bool = False  # tell about warnings as well as errors
+    wait_minutes: int = Field(default=15, ge=0)  # between two messages; what comes up is kept
+    jump: float = Field(default=3, gt=1)  # an hour with this many times a usual DAY's number...
+    at_least: int = Field(default=20, ge=2)  # ...and this many is far more than usual
+
+
 class DigestConfig(Strict):
     keep_days: int = Field(default=14, ge=3)  # 3: today and the two days it is compared with
     shown: int = Field(default=8, ge=1)  # kinds of problem listed in the message
@@ -124,6 +133,7 @@ class Config(Strict):
     clean: list[Replace] = []
     alike: list[Replace] = []
     alarm: AlarmConfig = AlarmConfig()
+    watch: WatchConfig | None = None  # none unless [watch] is there
     digest: DigestConfig = DigestConfig()
     tests: DailyTestsConfig | None = None  # none unless this is filled in
     report: ReportConfig | None = None  # no AI unless this is filled in

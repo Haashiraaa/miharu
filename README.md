@@ -19,6 +19,16 @@ day's logs, and can have an AI look into what went wrong. The name is Japanese: 
 - shop-worker.service is not running (systemd says failed, failed). (for 2 min)
 ```
 
+**An email within minutes when a new kind of error shows up**, or a known one comes far more often than
+usual, even though the app is still running.
+
+```
+[Shop] New problem in the logs
+
+Never seen before in the saved days:
+- shop-worker, x3 since 14:02 UTC: [ERROR] claim failed for order=812 of <email>
+```
+
 **One summary a day**, with new problems at the top and the last two days to compare with.
 
 ```
@@ -71,6 +81,7 @@ email, and starts the timers. Prefer to do each step yourself? See the
 |---|---|
 | set miharu up on my server | [Set-up guide](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/README.md) |
 | know how the alarm decides | [The alarm](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/alarm.md) |
+| hear about new errors within minutes | [New errors](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/new-errors.md) |
 | understand or change the summary | [The daily summary](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/daily-summary.md) |
 | hear about it when the server is off | [When the whole server is off](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/server-down.md) |
 | have my own tests run every day | [Daily tests](https://github.com/Haashiraaa/miharu/blob/main/docs/deployment/daily-tests.md) |

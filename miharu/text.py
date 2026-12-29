@@ -12,8 +12,9 @@ import ipaddress
 import re
 from collections.abc import Iterable
 
-from miharu.schemas import Replace
+from miharu.schemas import LogLine, Replace
 
+BAD = ("WARNING", "ERROR", "CRITICAL")
 MAX_LINE = 4000  # characters; what a longer line says is in its start
 JOIN = " | "  # between the lines of one message that had several
 
@@ -99,3 +100,11 @@ class Cleaner:
         for pattern, new in self.alike:
             line = pattern.sub(new, line)
         return " ".join(_NUMBER.sub("N", line).split())[:200]
+
+    def issue(self, cleaned: LogLine) -> tuple[str, str] | None:
+        """The level and the kind of a warning or error, None for any other line. The kind is
+        the same text everywhere, so that a problem seen now can be found in the saved days."""
+        name = level(cleaned.message)
+        if name not in BAD:
+            return None
+        return name, f"{cleaned.service}: {self.pattern(cleaned.message)}"

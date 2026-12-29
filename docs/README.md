@@ -10,6 +10,7 @@ docs/
     2-email.md              get its messages in your inbox
     3-timers.md             make it run by itself
     alarm.md                how the alarm works, and its settings
+    new-errors.md           hear about new errors within minutes
     server-down.md          hear about it when the whole server is off
     daily-tests.md          have your own tests run every day (optional)
     daily-summary.md        how the daily summary works, and its settings

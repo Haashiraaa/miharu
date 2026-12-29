@@ -36,7 +36,7 @@ Better still, don't let your app print it.
 
 - **Saved on your server**, in `data/`, for 14 days unless you change `keep_days`. Treat that folder as
   private.
-- **Sent to you**, in the emails you set up.
+- **Sent to you**, in the emails you set up. They can hold pieces of cleaned log lines.
 - **Sent to the AI's provider**, only if you turn on the [AI report](deployment/ai-report.md).
 - **A visit to one web address every minute**, only if you set up a [sign of life](deployment/server-down.md).
   Nothing from your logs goes with it.
