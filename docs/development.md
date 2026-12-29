@@ -36,6 +36,7 @@ miharu/
   ai/            claude.py
   analysis.py    the AI report            lookup.py   what the AI may look at
   text.py        takes private data out, finds the level and the kind of a line
+  notifiers/layout.py  how an email looks
   send.py        one message through the notifiers    files.py   the data folder
   config/        settings.py (MIHARU_* variables), loader.py (miharu.toml, secrets, plug-ins)
   exceptions/    errors.py: every custom error
@@ -43,5 +44,5 @@ miharu/
   logger.py      the shared logger and the error log (haashi)
   scripts/       cli.py, and one folder per group of commands: setup/, check/, jobs/
 tests/           laid out like the package
-docs/            deployment/ for users, the rest for everyone
+docs/            deployment/ for users, logo/ the logo, the rest for everyone
 ```

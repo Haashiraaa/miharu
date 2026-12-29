@@ -19,7 +19,7 @@ from haashi.utility import FileHandler
 from miharu.files import load_json, save_json
 from miharu.logger import report_error
 from miharu.report import render
-from miharu.schemas import Config, LogLine, Summary
+from miharu.schemas import Config, LogLine, Message, Summary
 from miharu.sections import Counts, Errors, Requests  # noqa: F401  (importing registers them)
 from miharu.sections.base import Section
 from miharu.sources import Journald  # noqa: F401
@@ -129,7 +129,7 @@ def saved_days(root: Path, before: date, keep_days: int) -> list[Summary | None]
     return [load_json(root / day.isoformat() / "summary.json") for day in days]
 
 
-def write_day(config: Config, root: Path, day: date, lines: Iterable[LogLine]) -> str:
+def write_day(config: Config, root: Path, day: date, lines: Iterable[LogLine]) -> Message:
     """Write the day's folder and return the message."""
     folder = root / day.isoformat()
     folder.mkdir(parents=True, exist_ok=True)
@@ -143,10 +143,10 @@ def write_day(config: Config, root: Path, day: date, lines: Iterable[LogLine]) -
     today = counted.summary(day)
     message = render(today, saved_days(root, day, config.digest.keep_days), sections, config.digest.shown)
     save_json(folder / "summary.json", today)
-    FileHandler().save_txt(message + "\n", folder / "summary.txt")
+    FileHandler().save_txt(message.body + "\n", folder / "summary.txt")
     return message
 
 
-def run(config: Config, root: Path, day: date) -> str:
+def run(config: Config, root: Path, day: date) -> Message:
     source = Source.from_choice(config.source)
     return write_day(config, root, day, source.read(day, list(config.services)))

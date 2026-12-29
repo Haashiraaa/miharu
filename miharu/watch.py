@@ -21,7 +21,17 @@ from miharu.digest import saved_days
 from miharu.exceptions.errors import SourceError
 from miharu.files import data_dir, load_json, save_json
 from miharu.logger import logger, report_error
-from miharu.schemas import Config, LogLine, Problems, State, Summary, WatchConfig
+from miharu.schemas import (
+    Block,
+    Config,
+    Item,
+    LogLine,
+    Message,
+    Problems,
+    State,
+    Summary,
+    WatchConfig,
+)
 from miharu.sections.counts import MIN_DAYS
 from miharu.send import arrived, describe, tell
 from miharu.sources import Journald  # noqa: F401  (importing registers it)
@@ -165,11 +175,19 @@ def jumps(config: Config, rules: WatchConfig, state: State, now: datetime) -> No
 # ---------- telling ----------
 
 
+def by_count(found: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return sorted(found, key=lambda e: -e["count"])
+
+
 def rows(found: list[dict[str, Any]], shown: int) -> list[str]:
-    """The most frequent first."""
-    ranked = sorted(found, key=lambda e: -e["count"])
+    ranked = by_count(found)
     lines = [f"- {e['service']}, {how_often(e)}: {e['says']}" for e in ranked[:shown]]
     return lines + ([f"- and {len(ranked) - shown} more kinds"] if len(ranked) > shown else [])
+
+
+def items(found: list[dict[str, Any]], shown: int) -> tuple[Item, ...]:
+    listed = [Item(e["service"], how_often(e), log=e["says"], tone="warn") for e in by_count(found)[:shown]]
+    return (*listed, *([Item(f"and {len(found) - shown} more kinds")] if len(found) > shown else []))
 
 
 def how_often(e: dict[str, Any]) -> str:
@@ -178,18 +196,20 @@ def how_often(e: dict[str, Any]) -> str:
     return f"x{e['count']} since {e['first']} UTC"
 
 
-def message(pending: dict[str, dict[str, Any]], shown: int) -> tuple[str, str]:
+def message(pending: dict[str, dict[str, Any]], shown: int) -> Message:
     new = [e for e in pending.values() if "usual" not in e]
     more = [e for e in pending.values() if "usual" in e]
-    parts = []
+    parts, blocks = [], []
     if new:
+        blocks.append(Block("Never seen before in the saved days", items=items(new, shown), tone="warn"))
         parts.append("\n".join(["Never seen before in the saved days:", *rows(new, shown)]))
     if more:
+        blocks.append(Block("Far more often than usual", items=items(more, shown), tone="warn"))
         parts.append("\n".join(["Far more often than usual:", *rows(more, shown)]))
     subject = "Far more errors than usual"
     if new:
         subject = "New problem in the logs" if len(new) == 1 else f"{len(new)} new problems in the logs"
-    return subject, "\n\n".join(parts)
+    return Message(subject, "\n\n".join(parts), kind="In the logs", tone="warn", blocks=tuple(blocks))
 
 
 def tell_pending(config: Config, rules: WatchConfig, state: State, now: datetime) -> bool:
@@ -198,7 +218,7 @@ def tell_pending(config: Config, rules: WatchConfig, state: State, now: datetime
     wait = timedelta(minutes=rules.wait_minutes)
     if not state["pending"] or (last and now - datetime.fromisoformat(last) < wait):
         return True
-    results = tell(config, *message(state["pending"], config.digest.shown))
+    results = tell(config, message(state["pending"], config.digest.shown))
     logger.info(f"new problems sent: {describe(results)}")
     if not arrived(results):
         return False

@@ -7,11 +7,14 @@ import sys
 
 from miharu import heartbeat
 from miharu.config import load_config
+from miharu.schemas import Message
 from miharu.send import SENT, tell
+
+TEST = Message("Test", "This is a test. Real alarms arrive like this one.", kind="It works", tone="good")
 
 
 def test() -> int:
-    results = tell(load_config(), "Test", "This is a test. Real alarms arrive like this one.")
+    results = tell(load_config(), TEST)
     if not results:
         print("No notifier is set up: add a [[notifiers]] block to miharu.toml")
         return 1

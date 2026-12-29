@@ -6,6 +6,7 @@ from abc import abstractmethod
 from typing import ClassVar
 
 from miharu.plugins import Plugin
+from miharu.schemas import Message
 
 
 class Notifier(Plugin):
@@ -18,3 +19,8 @@ class Notifier(Plugin):
     def send(self, subject: str, body: str) -> None:
         """Deliver one plain-text message, with a time limit. Raises when it did not arrive:
         SendFailed with a sentence that is safe to print, or any other error."""
+
+    def deliver(self, message: Message) -> None:
+        """Deliver a message that can be shown as more than plain text. Only for a channel that
+        can do that: the others get its plain text through send()."""
+        self.send(message.subject, message.body)

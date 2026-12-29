@@ -15,7 +15,7 @@ from miharu.ai.base import AI
 from miharu.exceptions.errors import ConfigError, SourceError
 from miharu.files import load_json
 from miharu.lookup import tools
-from miharu.schemas import Config, ReportConfig, Summary
+from miharu.schemas import Block, Config, Item, Message, ReportConfig, Summary
 from miharu.text import Cleaner
 
 COMPARED = 3  # days whose summaries are given at the start: the day and the two before
@@ -42,10 +42,20 @@ Rules:
 - You can't change anything, and must not say that you did. Don't suggest a command that deletes
   data or turns off a protection.
 
-Write plain text without Markdown, in simple words, under 2000 characters. Start with one sentence
-that says whether anything needs doing today. Then each problem, the most important first: what
-happens, since when, the likely cause, what to do. If nothing is wrong, that first sentence is the
-whole report. Don't list what is fine."""
+Write in simple words, under 2000 characters, without Markdown. Start with one sentence that says
+whether anything needs doing today. If nothing is wrong, that sentence is the whole report. If not,
+an empty line and then each problem, the most important first, in exactly this form, with an empty
+line between two problems:
+
+1. What is wrong, in a few words
+What happens: one or two sentences, with the service
+Since: the time it began, and how often
+Likely cause: what you found, and whether it is a guess
+What to do: the next step
+
+Don't list what is fine."""
+TITLE = re.compile(r"^\d{1,2}[.)] +(.+)$")
+LABEL = re.compile(r"^([A-Z][A-Za-z ]{1,24}): +(.+)$")
 
 
 def saved_days(root: Path) -> list[str]:
@@ -92,3 +102,30 @@ def run(config: Config, root: Path, day: date) -> str:
     text = f"{tidy(answer.text, cleaner)}\n\nWritten by AI: check before you act. Cost about ${answer.usd:.2f}."
     FileHandler().save_txt(text + "\n", folder / "report.txt")
     return text
+
+
+# ---------- how it is sent ----------
+
+
+def block(part: str) -> Block:
+    """One paragraph of the report: a problem in the form asked for, or else just its text. A
+    model may word it in another way, and then nothing of it may get lost."""
+    first, *rest = part.splitlines()
+    if (title := TITLE.match(first)) is None:
+        return Block(text=part)
+    rows = [LABEL.match(line) for line in rest]
+    if not all(rows):
+        return Block(items=(Item(title.group(1), "\n".join(rest), tone="warn"),))
+    found = tuple((row.group(1), row.group(2)) for row in rows if row)
+    return Block(items=(Item(title.group(1), rows=found, tone="warn"),))
+
+
+def message(day: date, text: str) -> Message:
+    parts = [part.strip() for part in re.split(r"\n\s*\n", text) if part.strip()]
+    return Message(
+        f"AI report, {day:%d %b %Y} (UTC)",
+        text,
+        kind="AI report",
+        title=f"{day:%d %B %Y}",
+        blocks=tuple(block(part) for part in parts),
+    )

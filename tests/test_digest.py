@@ -35,7 +35,7 @@ def test_the_saved_day_is_clean_and_leaves_out_what_is_skipped(make_config: Make
     config = make_config(sections=[{"name": "requests"}], digest={"skip": [r'HTTP/[\d.]+" [23]\d\d']})
     ok = 'INFO:     203.0.113.7:1 - "GET /me HTTP/1.1" 200 OK'
     bad = 'INFO:     203.0.113.7:1 - "GET /me HTTP/1.1" 500 Internal Server Error'
-    message = d.write_day(config, tmp_path, DAY, [_line(ok), _line(bad), _line("[ERROR] for a@b.com")])
+    message = d.write_day(config, tmp_path, DAY, [_line(ok), _line(bad), _line("[ERROR] for a@b.com")]).body
     folder = tmp_path / "2026-12-24"
     everything = "".join(p.read_text() for p in folder.iterdir())
     assert sorted(p.name for p in folder.iterdir()) == ["log.txt", "summary.json", "summary.txt"]
@@ -48,7 +48,7 @@ def test_days_are_compared_and_new_problems_come_first(make_config: Make, tmp_pa
     config, old = make_config(), "[ERROR] claim failed"
     d.write_day(config, tmp_path, DAY - timedelta(days=2), [_line(old)] * 4)
     d.write_day(config, tmp_path, DAY - timedelta(days=1), [_line("[INFO] fine")])
-    message = d.write_day(config, tmp_path, DAY, [_line(old)] * 9 + [_line("[WARNING] slow order=8")])
+    message = d.write_day(config, tmp_path, DAY, [_line(old)] * 9 + [_line("[WARNING] slow order=8")]).body
     assert "Errors: 9 (the day before 0, two days before 4)" in message
     assert [row for row in message.splitlines() if row.startswith("- ")] == [
         "- NEW warning x1 shop-worker: slow order=N",
@@ -57,7 +57,7 @@ def test_days_are_compared_and_new_problems_come_first(make_config: Make, tmp_pa
 
 
 def test_nothing_is_called_new_on_the_first_day(make_config: Make, tmp_path: Path) -> None:
-    message = d.write_day(make_config(), tmp_path, DAY, [_line("[ERROR] claim failed")])
+    message = d.write_day(make_config(), tmp_path, DAY, [_line("[ERROR] claim failed")]).body
     assert "NEW" not in message and "the day before" not in message
 
 
@@ -67,19 +67,19 @@ def test_starts_and_crashes(make_config: Make, tmp_path: Path) -> None:
         _line("shop-worker.service: Main process exited, code=exited, status=1/FAILURE"),
         _line("[INFO] Started counting"),
     ]
-    message = d.write_day(make_config(), tmp_path, DAY, lines)
+    message = d.write_day(make_config(), tmp_path, DAY, lines).body
     assert "Service starts: shop-worker 1" in message
     assert "Crash messages: shop-worker 1" in message
 
 
 def test_a_section_that_breaks_does_not_lose_the_day(make_config: Make, tmp_path: Path) -> None:
     config = make_config(sections=[{"name": "broken"}])
-    message = d.write_day(config, tmp_path, DAY, [_line("[ERROR] x")])
+    message = d.write_day(config, tmp_path, DAY, [_line("[ERROR] x")]).body
     assert "Errors: 1" in message and "broken: could not be read" in message
 
 
 def test_an_empty_journal_says_so(make_config: Make, tmp_path: Path) -> None:
-    assert "No log lines at all" in d.write_day(make_config(), tmp_path, DAY, [])
+    assert "No log lines at all" in d.write_day(make_config(), tmp_path, DAY, []).body
 
 
 def test_a_read_that_fails_keeps_the_log_saved_before(make_config: Make, tmp_path: Path) -> None:
@@ -125,5 +125,17 @@ class Leaky(Section):
 
 
 def test_what_a_section_saves_is_cleaned_too(make_config: Make, tmp_path: Path) -> None:
-    message = d.write_day(make_config(sections=[{"name": "leaky"}]), tmp_path, DAY, [_line("[INFO] x")])
+    message = d.write_day(make_config(sections=[{"name": "leaky"}]), tmp_path, DAY, [_line("[INFO] x")]).body
     assert "{'<email>': [{'message': 'for <email>', 'count': 2}]}" in message
+
+
+def test_the_blocks_say_what_the_text_says(make_config: Make, tmp_path: Path) -> None:
+    config = make_config(sections=[{"name": "requests"}, {"name": "broken"}])
+    d.write_day(config, tmp_path, DAY - timedelta(days=1), [_line("[INFO] fine")])
+    message = d.write_day(config, tmp_path, DAY, [_line("[ERROR] claim failed for order=8")] * 2)
+    errors, warnings = message.blocks[0].stats
+    assert (errors.value, errors.note, errors.tone) == ("2", "0 the day before", "bad")
+    assert (warnings.value, warnings.tone) == ("0", "good")
+    assert message.blocks[1].rows == (("broken", "could not be read"),)
+    item = message.blocks[-1].items[0]
+    assert (item.badge, item.title, item.log) == ("NEW", "shop-worker", "claim failed for order=N")

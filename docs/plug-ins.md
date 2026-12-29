@@ -55,6 +55,10 @@ Each kind has a `base.py` that says what to write:
 | source | `read()`, and `since()` if it can start in the middle of a day | [sources/base.py](../miharu/sources/base.py), [journald.py](../miharu/sources/journald.py) |
 | ai | `write()` | [ai/base.py](../miharu/ai/base.py), [claude.py](../miharu/ai/claude.py) |
 
+A notifier gets the plain text of each message through `send()`. If your channel can show more, such as
+headings and colours, write `deliver()` too: it gets the same message in parts (`Message` in
+[schemas.py](../miharu/schemas.py)), as [email.py](../miharu/notifiers/email.py) does.
+
 ## Good to know
 
 - A check or section that breaks is reported, and never stops the others.

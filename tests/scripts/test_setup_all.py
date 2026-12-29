@@ -13,6 +13,7 @@ from miharu import heartbeat
 from miharu.config import load_config
 from miharu.exceptions.errors import SendFailed
 from miharu.notifiers.email import Email
+from miharu.schemas import Message
 from miharu.scripts.cli import main
 from miharu.scripts.setup import _answers as answers
 
@@ -45,12 +46,12 @@ def mail(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Subjects sent. The server takes only one password."""
     sent: list[str] = []
 
-    def send(self: Email, subject: str, body: str) -> None:
+    def deliver(self: Email, message: Message) -> None:
         if self.settings.password.get_secret_value() != "it's \\ right":
             raise SendFailed("the mail server did not take it (SMTPAuthenticationError)")
-        sent.append(subject)
+        sent.append(message.subject)
 
-    monkeypatch.setattr(Email, "send", send)
+    monkeypatch.setattr(Email, "deliver", deliver)
     return sent
 
 

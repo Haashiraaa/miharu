@@ -16,7 +16,7 @@ from miharu.checks.base import Check
 from miharu.daily_tests import DailyTests
 from miharu.files import load_json, save_json
 from miharu.logger import logger, report_error
-from miharu.schemas import AlarmConfig, Config, Problems, State
+from miharu.schemas import AlarmConfig, Block, Config, Item, Message, Problems, State
 from miharu.send import arrived, describe, tell
 from miharu.watch import LogWatch
 
@@ -74,8 +74,8 @@ def update(state: State, problems: Problems, rules: AlarmConfig, now: datetime) 
     return [key for key in problems if is_due(known[key], rules, now)], over
 
 
-def message(state: State, due: list[str], over: list[str], now: datetime) -> tuple[str, str]:
-    """The subject and body for one message covering everything there is to say."""
+def message(state: State, due: list[str], over: list[str], now: datetime) -> Message:
+    """One message covering everything there is to say."""
     known = state["problems"]
 
     def minutes(key: str) -> int:
@@ -85,7 +85,18 @@ def message(state: State, due: list[str], over: list[str], now: datetime) -> tup
     if over:
         lines += ([""] if due else []) + ["Working again:"]
         lines += [f"- {known[key]['text']}" for key in over]
-    return ("Something has stopped working" if due else "Working again"), "\n".join(lines)
+    bad = tuple(Item(known[key]["text"], f"For {minutes(key)} min", tone="bad") for key in due)
+    good = tuple(Item(known[key]["text"], f"Over now. It lasted {minutes(key)} min", tone="good") for key in over)
+    blocks = [Block(items=bad)] if due else []
+    if over:
+        blocks.append(Block("Working again" if due else "This was wrong, and is over now", items=good, tone="good"))
+    return Message(
+        "Something has stopped working" if due else "Working again",
+        "\n".join(lines),
+        kind="Alarm" if due else "All clear",
+        tone="bad" if due else "good",
+        blocks=tuple(blocks),
+    )
 
 
 def mark_told(state: State, due: list[str], over: list[str], now: datetime) -> None:
@@ -108,7 +119,7 @@ def run(config: Config, path: Path, now: datetime) -> bool:
         logger.warning(sentence)
     told = True
     if due or over:
-        results = tell(config, *message(state, due, over, now))
+        results = tell(config, message(state, due, over, now))
         logger.info(f"alarm sent: {describe(results)}")
         if told := arrived(results):
             mark_told(state, due, over, now)
